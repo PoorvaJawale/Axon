@@ -7,7 +7,18 @@ const TIMEOUT_MS = 5_000;
 const SLOW_MS = 2_000;
 const MAX_BODY_BYTES = 16_384;
 type Environment = Record<string, string | undefined>;
-type Dependencies = { env?: Environment; fetcher?: typeof fetch; now?: () => number; requestId?: () => string };
+type Dependencies = { env?: Environment; fetcher?: typeof fetch; now?: () => number; requestId?: () => string; dashboardDatabase?: () => Promise<void> };
+
+async function probeDashboardDatabase() {
+  const { database } = await import("@/lib/db");
+  const client = await database().connect();
+  let healthy = false;
+  try {
+    // Bounded read-only transaction checks both table permissions without customer rows.
+    await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout = '1000ms'; SELECT 1 FROM public.axon_account_quota CROSS JOIN public.validation_logs LIMIT 0; COMMIT");
+    healthy = true;
+  } finally { client.release(!healthy); }
+}
 
 /** Only server configuration chooses destinations; callers cannot supply a URL or credentials. */
 function configuredUrl(value: string | undefined): URL | null {
@@ -105,7 +116,28 @@ export function createStatusChecker(dependencies: Dependencies = {}) {
         } else { result(backend, "unreachable", "Backend health check failed.", start); }
       } catch { result(backend, "unreachable", "Backend health check did not complete within 5 seconds or could not connect.", start); }
     }
-    await Promise.allSettled([checkWebsite(), checkBackend()]);
+    async function checkDashboardDatabase(): Promise<ServiceCheck["state"]> {
+      if (!env.AXON_DATABASE_URL) return "unknown";
+      try {
+        await (dependencies.dashboardDatabase ?? probeDashboardDatabase)();
+        return "operational";
+      } catch { return "unreachable"; }
+    }
+    const checks = await Promise.allSettled([checkWebsite(), checkBackend(), checkDashboardDatabase()]);
+    const dashboardCheck = checks[2];
+    const dashboardState = dashboardCheck.status === "fulfilled" ? dashboardCheck.value : "unreachable";
+    // Both database paths must pass. n8n alone cannot establish dashboard availability.
+    if (dashboardState === "unreachable") {
+      database.state = "unreachable";
+      database.message = "Dashboard database check failed.";
+      database.checkedAt = new Date(now()).toISOString();
+      database.latencyMs = null;
+    } else if (database.state === "operational") {
+      database.state = dashboardState;
+      database.message = dashboardState === "operational"
+        ? "Workflow and dashboard database queries succeeded."
+        : "Dashboard database check is not configured.";
+    }
     return { checkedAt: new Date(now()).toISOString(), services };
   }
   return async function getStatus(): Promise<StatusSnapshot> {

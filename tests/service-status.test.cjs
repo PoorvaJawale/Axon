@@ -9,6 +9,7 @@ function fixture(options = {}) {
   let time = Date.parse('2026-10-19T12:00:00Z');
   const calls = [];
   const env = options.env ?? {
+    AXON_DATABASE_URL: 'postgresql://fixture.invalid/db',
     AXON_PUBLIC_SITE_URL: 'https://web.example',
     AXON_HEALTHCHECK_URL: 'https://backend.example/webhook/axon-health',
     AXON_HEALTHCHECK_SECRET: 'monitor-secret',
@@ -33,6 +34,7 @@ function fixture(options = {}) {
   }
   const getStatus = load('lib/status-checks.ts').createStatusChecker({
     env, now: () => time, requestId: () => 'request-fixture',
+    dashboardDatabase: options.dashboardDatabase ?? (async () => {}),
     fetcher: async (url, init) => {
       calls.push({ url: String(url), init });
       const website = String(url).startsWith('https://web.example');
@@ -158,4 +160,28 @@ test('public status endpoint works without authentication and only returns sanit
   assert.equal(response.status, 200);
   assert.equal(body.services.length, 3);
   assert(response.headers.get('Cache-Control').includes('s-maxage=30'));
+});
+
+
+test('healthy n8n cannot hide a failed dashboard database connection', async () => {
+  const f = fixture({ dashboardDatabase: async () => { throw Error('private credential and database host'); } });
+  const result = await f.getStatus();
+  assert.deepEqual(states(result), ['operational', 'operational', 'unreachable']);
+  assert.equal(result.services[2].message, 'Dashboard database check failed.');
+  assert(!JSON.stringify(result).includes('private credential'));
+});
+
+test('healthy n8n cannot hide missing dashboard database configuration', async () => {
+  const f = fixture({env: { AXON_PUBLIC_SITE_URL: 'https://web.example', AXON_HEALTHCHECK_URL: 'https://backend.example/health', AXON_HEALTHCHECK_SECRET: 'secret' }});
+  assert.deepEqual(states(await f.getStatus()), ['operational', 'operational', 'unknown']);
+});
+
+test('dashboard database checks share the same cached collection across visitors', async () => {
+  let probes = 0;
+  const f = fixture({dashboardDatabase: async () => { probes++; }});
+  await Promise.all(Array.from({length: 20}, () => f.getStatus()));
+  assert.equal(probes, 1);
+  f.advance(30001);
+  await f.getStatus();
+  assert.equal(probes, 2);
 });

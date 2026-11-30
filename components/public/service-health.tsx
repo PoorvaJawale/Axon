@@ -79,7 +79,7 @@ export function ServiceHealth() {
           <td className="ap-check-latency">{service.latencyMs !== null && service.state !== "unknown" ? service.latencyMs.toLocaleString() + " ms" : "—"}</td>
         </tr>)}</tbody>
       </table>
-      <p className="ap-health-scope">These checks cover the web application server, the n8n health workflow, and a database query. They do not test sign-in, schema validation, the semantic judge, or background validation. No OpenAI requests are made.</p>
+      <p className="ap-health-scope">These checks cover the web application server, the n8n health workflow, a database query through that workflow, and read-only dashboard database permission checks. They do not test sign-in, schema validation, the semantic judge, or background validation. No OpenAI requests are made.</p>
     </section>
   </>;
 }

@@ -3,7 +3,7 @@ export function authorizedOrigins(
   env: Record<string, string | undefined> = process.env,
 ) {
   const canonical = new URL(
-    env.AXON_PUBLIC_SITE_URL || "https://axon-frontend-vxa8.vercel.app",
+    env.AXON_PUBLIC_SITE_URL || "https://guardwithaxon.com",
   );
   if (
     canonical.username ||

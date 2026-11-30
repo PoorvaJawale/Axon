@@ -56,9 +56,9 @@ try {
           TEMP: process.env.TEMP,
           TMP: process.env.TMP,
           AXON_MONITOR_WEB_URL:
-            "https://axon-frontend-vxa8.vercel.app/api/health",
+            "https://guardwithaxon.com/api/health",
           AXON_MONITOR_STATUS_URL:
-            "https://axon-frontend-vxa8.vercel.app/api/status",
+            "https://guardwithaxon.com/api/status",
         },
       },
     );
