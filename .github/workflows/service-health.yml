@@ -17,5 +17,5 @@ jobs:
           node-version: 24
       - run: node scripts/check-deployment.cjs
         env:
-          AXON_MONITOR_WEB_URL: ${{ vars.AXON_MONITOR_WEB_URL || 'https://axon-frontend-vxa8.vercel.app/api/health' }}
-          AXON_MONITOR_STATUS_URL: ${{ vars.AXON_MONITOR_STATUS_URL || 'https://axon-frontend-vxa8.vercel.app/api/status' }}
+          AXON_MONITOR_WEB_URL: ${{ vars.AXON_MONITOR_WEB_URL || 'https://guardwithaxon.com/api/health' }}
+          AXON_MONITOR_STATUS_URL: ${{ vars.AXON_MONITOR_STATUS_URL || 'https://guardwithaxon.com/api/status' }}
