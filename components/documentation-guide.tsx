@@ -109,7 +109,7 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
             </p>
           </div></div>
 
-          <nav aria-label="Documentation pages" className="ad-pages"><Link aria-current="page" href={embedded ? "/dashboard/docs" : "/docs"}>Guide</Link><Link href="/api-reference">API reference</Link></nav>
+          <nav aria-label="Documentation pages" className="ad-pages"><Link aria-current="page" href={embedded ? "/dashboard/docs" : "/docs"}>{embedded ? "Docs" : "Guide"}</Link>{!embedded && <Link href="/api-reference">API reference</Link>}</nav>
           <div className="ad-guide-layout flex flex-col lg:flex-row gap-12">
 
             {/* Sidebar Navigation */}
@@ -287,18 +287,18 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
                 <h2 className="text-2xl font-bold">Execution and background jobs</h2>
                 <p className="text-muted-foreground">Choose one execution owner. In <code>validate_only</code>, your application owns execution. In <code>validate_and_dispatch</code>, Axon delivers approved actions to the exact verified HTTPS execution_endpoint; your caller must not execute them again. BLOCK actions are never dispatched.</p>
                 <p className="text-muted-foreground">Register and verify the destination in the signed-in dashboard. Verify callback signatures over the exact received bytes, reject stale or mismatched events and use a durable event-ID/outbox guard. The receiver example shows this boundary; HTTP acceptance does not prove the downstream action executed.</p>
-                <p className="text-muted-foreground">live_chat returns HTTP 202. Poll GET /webhook/validation-status?request_id=Ã¢â‚¬Â¦ on the validation host using your Bearer key, with backoff and no faster than once every five seconds. An inaccessible job returns 404. A pending response is not approval.</p>
+                <p className="text-muted-foreground">live_chat returns HTTP 202. Poll GET /webhook/validation-status?request_id=… on the validation host using your Bearer key, with backoff and no faster than once every five seconds. An inaccessible job returns 404. A pending response is not approval.</p>
                 {embedded && <p className="text-muted-foreground">For callbacks, check HMAC-SHA256 over the timestamp, a dot and the exact raw request bytes. Compare x-axon-signature in constant time, reject timestamps outside five minutes and persist x-axon-event-id with the action in one transaction. Only a signed action.approved event authorizes dispatch.</p>}
-                <CodeBlock code={JSON.stringify(exampleProcessing, null, 2)} language="json" filename="Queued response Ã‚Â· illustrative" />
+                <CodeBlock code={JSON.stringify(exampleProcessing, null, 2)} language="json" filename="Queued response · illustrative" />
                 <p className="text-muted-foreground">An unconfirmed delivery needs receiver reconciliation before retrying. A stable Idempotency-Key helps prevent duplicate reservations; it is not a guarantee of exactly-once downstream execution.</p>
               </section>
               <section id="limits" className="scroll-mt-28 space-y-5">
                 <h2 className="text-2xl font-bold">Limits and retries</h2>
-                <p className="text-muted-foreground">Free includes 100 lifetime validations. Pro is Ã¢â€šÂ¹799/month with 5,000 validations per paid billing period, shared across account keys. A completed BLOCK counts; malformed input and skipped internal reasoning do not. A new key does not refill your account.</p>
-                <p className="text-muted-foreground">agent_id is limited to 100 characters, content to 12,000 bytes, metadata to 2,048 bytes and the complete body to 16,384 bytes. Idempotency-Key accepts 16Ã¢â‚¬â€œ80 letters, digits, underscores or hyphens.</p>
+                <p className="text-muted-foreground">Free includes 100 lifetime validations. Pro is ₹799/month with 5,000 validations per paid billing period, shared across account keys. A completed BLOCK counts; malformed input and skipped internal reasoning do not. A new key does not refill your account.</p>
+                <p className="text-muted-foreground">agent_id is limited to 100 characters, content to 12,000 bytes, metadata to 2,048 bytes and the complete body to 16,384 bytes. Idempotency-Key accepts 16–80 letters, digits, underscores or hyphens.</p>
                 <p className="text-muted-foreground">Correct 400 input errors before retrying. For 409, check the original request or receiver. For 429, distinguish request-rate limits from exhausted allowance; Free has no monthly reset. For 503 or an unknown outcome, hold the action and reconcile before retrying.</p>
                 {embedded && <p className="text-muted-foreground">API keys expire after 90 days; rotate them in API Keys. Revoking a key does not remove account access. Internal model failures release their reservation; delivery failures retain the charge for a completed validation.</p>}
-                <Link className="text-primary underline underline-offset-4" href="/api-reference">Read the full API reference</Link>
+                {!embedded && <Link className="text-primary underline underline-offset-4" href="/api-reference">Read the full API reference</Link>}
               </section>
             </Content>
           </div>
