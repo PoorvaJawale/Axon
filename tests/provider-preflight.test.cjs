@@ -104,6 +104,7 @@ test("payment preflight retries transient failures within a fixed bound and stil
   const unauthorized = await fixture({ unauthorized: true });
   assert.equal(unauthorized.state.calls, 1);
   assert.equal(unauthorized.state.exitCode, 1);
+  assert(unauthorized.errors.some((s) => s.includes("PAYMENT_PLAN_LOOKUP_FAILED_HTTP_401")));
   const wrongPrice = await fixture({ wrongPrice: true });
   assert.equal(wrongPrice.state.calls, 1);
   assert.equal(wrongPrice.state.exitCode, 1);
