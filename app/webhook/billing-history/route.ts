@@ -1,3 +1,4 @@
+import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { failure, HttpError } from "@/lib/security/http";
 import { savedCheckout } from "@/lib/billing-state";
@@ -39,14 +40,15 @@ export async function GET() {
   }
 }
 async function history() {
-  const { userId } = await auth();
-  if (!userId) {
+  const { userId: clerkUserId, sessionClaims } = await auth();
+  if (!clerkUserId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
   await limitRequest("billing-history", userId, 20);
   const client = await clerkClient();
-  const user = await client.users.getUser(userId);
+  const user = await client.users.getUser(clerkUserId);
   const durable = await savedCheckout(userId);
   const subscriptionId =
     user.privateMetadata?.razorpaySubscriptionId || durable?.subscription_id;

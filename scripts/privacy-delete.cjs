@@ -4,6 +4,7 @@ const {
   writeOperatorTombstone,
 } = require("../backend/operations/privacy-ledger.cjs");
 const { Pool } = require("pg");
+const { clerkIdentityForOwner } = require("../lib/security/identity-map.cjs");
 const { createClerkClient } = require("@clerk/backend");
 const flags = new Set(process.argv.slice(2));
 const value = (name) => {
@@ -65,12 +66,18 @@ async function main() {
     const clerk = createClerkClient({
       secretKey: process.env.CLERK_SECRET_KEY,
     });
+    const identity = clerkIdentityForOwner(r.user_id, process.env);
     let user;
     try {
-      user = await clerk.users.getUser(r.user_id);
+      user = await clerk.users.getUser(identity.clerkUserId);
     } catch (e) {
       if (e.status !== 404)
         throw Error("Could not verify the identity provider.");
+      // A missing legacy ID is not proof that a migrated current identity is absent.
+      let linked;
+      try { linked = await clerk.users.getUserList({ externalId: [r.user_id], limit: 2 }); }
+      catch { throw Error("Could not verify migrated identity absence."); }
+      if (linked.data.length) throw Error("Configure the reviewed migrated identity mapping before account deletion.");
     }
     const quota = (
       await db.query(
@@ -193,7 +200,7 @@ async function main() {
     await db.query("COMMIT");
     // Cross-provider completion is retryable: the processing marker blocks reprovisioning.
     try {
-      await clerk.users.deleteUser(r.user_id);
+      await clerk.users.deleteUser(identity.clerkUserId);
     } catch (e) {
       if (e.status !== 404)
         throw Error(
