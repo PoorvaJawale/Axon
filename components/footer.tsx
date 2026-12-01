@@ -17,7 +17,6 @@ const cols = [
     head: "RESOURCES",
     links: [
       ["Docs", "/docs"],
-      ["API reference", "/api-reference"],
       ["Status", "/status"],
     ],
   },
