@@ -1,4 +1,5 @@
 // Read-only cloud build check. Provider secrets stay in their deployment env.
+// --require-provider also blocks on temporary provider/network unavailability.
 // Retry only transient read failures; never accept an unverified plan.
 async function lookupPlan(key, secret, id) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -62,8 +63,22 @@ async function main() {
       : "unknown";
   if (process.env.VERCEL_ENV === "production" && mode !== "live")
     throw Error("PRODUCTION_PAYMENTS_REQUIRE_LIVE_MODE");
-  const plan = await lookupPlan(key, secret, id),
-    summary = {
+  if (mode === "unknown") throw Error("PAYMENT_KEY_MODE_INVALID");
+  let plan;
+  try {
+    plan = await lookupPlan(key, secret, id);
+  } catch (error) {
+    const unavailable = /^(PAYMENT_PLAN_LOOKUP_TIMED_OUT|PAYMENT_PLAN_LOOKUP_UNAVAILABLE|PAYMENT_PLAN_LOOKUP_FAILED_HTTP_(429|5[0-9]{2}))$/.test(error.message);
+    if (!unavailable || process.argv.includes("--require-provider")) throw error;
+    console.warn(
+      "Provider verification deferred: " + error.message +
+      ". Payment availability and pricing are NOT verified by this build. " +
+      "Checkout independently requires provider plan verification before creating a subscription. " +
+      "Run npm run payments:verify for the strict read-only provider check.",
+    );
+    return;
+  }
+  const summary = {
       provider: "Razorpay",
       mode,
       period: plan.period,
