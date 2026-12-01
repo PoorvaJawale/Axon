@@ -6,6 +6,7 @@ const { test } = require("node:test"),
 async function fixture(options = {}) {
   const lines = [],
     errors = [],
+    warnings = [],
     state = { calls: 0 };
   const env = options.empty
     ? {}
@@ -22,6 +23,7 @@ async function fixture(options = {}) {
     {
       process: {
         env,
+        argv: options.build ? ["node", "provider-preflight.cjs"] : ["node", "provider-preflight.cjs", "--require-provider"],
         set exitCode(code) {
           state.exitCode = code;
         },
@@ -32,6 +34,7 @@ async function fixture(options = {}) {
       setTimeout: (callback) => callback(),
       console: {
         log: (s) => lines.push(s),
+        warn: (s) => warnings.push(s),
         error: (...s) => errors.push(s.join(" ")),
       },
       fetch: async (url, settings) => {
@@ -59,11 +62,11 @@ async function fixture(options = {}) {
     },
   );
   assert(
-    !JSON.stringify([...lines, ...errors]).includes(
+    !JSON.stringify([...lines, ...errors, ...warnings]).includes(
       "NEVER_PRINT_THIS_PROVIDER_SECRET",
     ),
   );
-  return { lines, errors, state };
+  return { lines, errors, warnings, state };
 }
 test("deployment payment preflight validates live monthly INR 799 pricing without mutating provider state or logging secrets", async () => {
   const good = await fixture();
@@ -108,4 +111,20 @@ test("payment preflight retries transient failures within a fixed bound and stil
   const wrongPrice = await fixture({ wrongPrice: true });
   assert.equal(wrongPrice.state.calls, 1);
   assert.equal(wrongPrice.state.exitCode, 1);
+});
+
+test("builds report transient provider unavailability without claiming verification, while configuration errors still block", async () => {
+  for (const options of [{ timeouts: 3 }, { networkFailure: true }, { providerFailure: true }]) {
+    const result = await fixture({ ...options, build: true });
+    assert.equal(result.state.calls, 3);
+    assert.equal(result.state.exitCode, undefined);
+    assert.equal(result.warnings.length, 1);
+    assert.match(result.warnings[0], /NOT verified/);
+    assert.equal(result.lines.some((s) => s.includes("Provider configuration:")), false);
+  }
+  for (const options of [{ unauthorized: true }, { wrongPrice: true }, { testMode: true }]) {
+    const result = await fixture({ ...options, build: true });
+    assert.equal(result.state.exitCode, 1);
+    assert.equal(result.warnings.length, 0);
+  }
 });
