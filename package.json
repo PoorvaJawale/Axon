@@ -6,6 +6,7 @@
     "dev": "node scripts/dev.cjs",
     "build": "next build --webpack",
     "prebuild": "node scripts/provider-preflight.cjs",
+    "payments:verify": "node scripts/provider-preflight.cjs --require-provider",
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --test-concurrency=1 tests/*.test.cjs",
