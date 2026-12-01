@@ -17,3 +17,17 @@
   .axon-docs aside nav > p { display: none; }
   .axon-docs aside nav button { flex: none; width: auto; gap: 12px; min-height: 40px; white-space: nowrap; }
 }
+
+/* Fit the shared guide inside the existing authenticated dashboard shell. */
+.dashboard-docs { min-width: 0; }
+.dashboard-docs .ad-guide-layout { gap: 32px; }
+.dashboard-docs .ad-guide-layout > aside { width: 190px; top: 24px; }
+.dashboard-docs #docs-content { scroll-margin-top: 24px; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .dashboard-docs .ad-guide-layout { flex-direction: column; }
+  .dashboard-docs .ad-guide-layout > aside { width: 100%; position: static; }
+  .dashboard-docs aside nav { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; }
+  .dashboard-docs aside nav > p { display: none; }
+  .dashboard-docs aside nav button { flex: none; width: auto; gap: 12px; min-height: 40px; white-space: nowrap; }
+}
+@media (max-width: 1023px) { .dashboard-docs .ad-guide-layout > aside { width: 100%; } }
