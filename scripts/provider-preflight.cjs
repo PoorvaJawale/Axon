@@ -19,7 +19,7 @@ async function lookupPlan(key, secret, id) {
           await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
           continue;
         }
-        throw Error("PAYMENT_PLAN_LOOKUP_FAILED");
+        throw Error("PAYMENT_PLAN_LOOKUP_FAILED_HTTP_" + response.status);
       }
       let text = "", size = 0;
       for await (const chunk of response.body) {
