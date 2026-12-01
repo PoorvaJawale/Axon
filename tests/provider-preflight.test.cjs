@@ -28,12 +28,20 @@ async function fixture(options = {}) {
       },
       Buffer,
       AbortSignal,
+      TypeError,
+      setTimeout: (callback) => callback(),
       console: {
         log: (s) => lines.push(s),
         error: (...s) => errors.push(s.join(" ")),
       },
       fetch: async (url, settings) => {
         state.calls++;
+        if (state.calls <= (options.timeouts || 0)) {
+          const error = Error("NEVER_PRINT_THIS_PROVIDER_SECRET");
+          error.name = "TimeoutError";
+          throw error;
+        }
+        if (options.networkFailure) throw new TypeError("NEVER_PRINT_THIS_PROVIDER_SECRET");
         assert.equal(url, "https://api.razorpay.com/v1/plans/plan_fixture");
         assert.equal(settings.redirect, "error");
         return Response.json(
@@ -45,7 +53,7 @@ async function fixture(options = {}) {
               amount: options.wrongPrice ? 299900 : 79900,
             },
           },
-          { status: options.providerFailure ? 503 : 200 },
+          { status: options.unauthorized ? 401 : options.providerFailure ? 503 : 200 },
         );
       },
     },
@@ -80,4 +88,23 @@ test("deployment payment preflight skips unconfigured CI and rejects test creden
   const testMode = await fixture({ testMode: true });
   assert.equal(testMode.state.calls, 0);
   assert.equal(testMode.state.exitCode, 1);
+});
+
+test("payment preflight retries transient failures within a fixed bound and still fails closed", async () => {
+  const recovered = await fixture({ timeouts: 1 });
+  assert.equal(recovered.state.calls, 2);
+  assert.equal(recovered.state.exitCode, undefined);
+  const timeout = await fixture({ timeouts: 3 });
+  assert.equal(timeout.state.calls, 3);
+  assert.equal(timeout.state.exitCode, 1);
+  assert(timeout.errors.some((s) => s.includes("PAYMENT_PLAN_LOOKUP_TIMED_OUT")));
+  const network = await fixture({ networkFailure: true });
+  assert.equal(network.state.calls, 3);
+  assert.equal(network.state.exitCode, 1);
+  const unauthorized = await fixture({ unauthorized: true });
+  assert.equal(unauthorized.state.calls, 1);
+  assert.equal(unauthorized.state.exitCode, 1);
+  const wrongPrice = await fixture({ wrongPrice: true });
+  assert.equal(wrongPrice.state.calls, 1);
+  assert.equal(wrongPrice.state.exitCode, 1);
 });
