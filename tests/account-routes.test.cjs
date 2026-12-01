@@ -5,9 +5,9 @@ const fs = require("fs");
 const vm = require("vm");
 const ts = require("typescript");
 const { PGlite } = require("@electric-sql/pglite");
-test("account endpoints isolate two tenants, survive absent API keys, and reject invalid mutations", async () => {
+for (const migrated of [false, true]) test("account endpoints isolate two tenants, survive absent API keys, and reject invalid mutations" + (migrated ? " after identity migration" : ""), async () => {
   const db = new PGlite();
-  let userId = "a";
+  let userId = "user_A";
   const cache = {};
   await db.exec(
     "CREATE TABLE api_keys(id bigserial PRIMARY KEY,user_id text,name text,key_prefix text,plan text,is_active boolean,created_at timestamptz DEFAULT now(),updated_at timestamptz,last_used_at timestamptz,expires_at timestamptz DEFAULT now()+interval '1 day',monthly_requests bigint DEFAULT 0);CREATE TABLE axon_account_quota(user_id text PRIMARY KEY,plan text,free_used bigint,paid_used bigint,custom_limit bigint,period_start timestamptz,period_end timestamptz);CREATE TABLE validation_logs(id bigserial PRIMARY KEY,user_id text,timestamp timestamptz DEFAULT now(),agent_id text,action_type text,final_verdict text,reason text,raw_output jsonb,schema_result text,risk_level text,category text);",
@@ -16,7 +16,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
     fs.readFileSync("backend/migrations/001_control_security.sql", "utf8"),
   );
   await db.exec(
-    "INSERT INTO axon_account_quota VALUES('a','free',44,0,0,NULL,NULL),('b','pro',12,333,0,now()-interval '1 day',now()+interval '29 days');INSERT INTO api_keys(user_id,name,key_prefix,plan,is_active) VALUES('a','A','prefix-a','free',true),('b','B','prefix-b','pro',true);INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason) VALUES('a','agent-a','email_send','BLOCK','A only'),('b','agent-b','payment','BLOCK','B only');",
+    "INSERT INTO axon_account_quota VALUES('user_A','free',44,0,0,NULL,NULL),('user_B','pro',12,333,0,now()-interval '1 day',now()+interval '29 days');INSERT INTO api_keys(user_id,name,key_prefix,plan,is_active) VALUES('user_A','A','prefix-a','free',true),('user_B','B','prefix-b','pro',true);INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason) VALUES('user_A','agent-a','email_send','BLOCK','A only'),('user_B','agent-b','payment','BLOCK','B only');",
   );
   await db.exec(
     "CREATE TABLE axon_security.callback_destinations(user_id text,url text,challenge_hash text,signing_secret text,verified_at timestamptz,created_at timestamptz DEFAULT now(),PRIMARY KEY(user_id,url))",
@@ -63,10 +63,16 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
           env: {
             NODE_ENV: "production",
             AXON_PUBLIC_SITE_URL: "https://axon.example",
+            ...(migrated ? {
+              AXON_IDENTITY_MIGRATION_ISSUER:"https://clerk.example.com",
+              AXON_IDENTITY_MIGRATION_MAP:JSON.stringify([{clerkUserId:"user_NewA",accountOwnerId:"user_A"},{clerkUserId:"user_NewB",accountOwnerId:"user_B"}]),
+              NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_"+Buffer.from("clerk.example.com$").toString("base64"),
+            } : {}),
           },
         },
         require: (n) => {
           if (n === "server-only") return {};
+          if (n === "@/lib/security/identity-map.cjs") return require("../lib/security/identity-map.cjs");
           if (n === "@/backend/n8n/policy.cjs")
             return {
               ...require("../backend/n8n/policy.cjs"),
@@ -79,7 +85,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
             };
           if (n === "@/lib/db") return database;
           if (n === "@clerk/nextjs/server")
-            return { auth: async () => ({ userId }) };
+            return { auth: async () => ({ userId: migrated && userId ? (userId === "user_A" ? "user_NewA" : "user_NewB") : userId, sessionClaims: migrated ? {iss:"https://clerk.example.com"} : undefined }) };
           if (n === "next/server")
             return {
               NextResponse: {
@@ -152,7 +158,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
     // Dashboard usage still works after every customer key is revoked.
     assert.equal((await get("usage")).status, 200);
     await db.exec(
-      "INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason,timestamp) SELECT 'a','agent-a','email_send','PASS','Page test',now()-CASE WHEN g<=200 THEN interval '1 hour' ELSE interval '2 days' END FROM generate_series(1,250) g",
+      "INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason,timestamp) SELECT 'user_A','agent-a','email_send','PASS','Page test',now()-CASE WHEN g<=200 THEN interval '1 hour' ELSE interval '2 days' END FROM generate_series(1,250) g",
     );
     const recent = await get("logs", "?hours=24&limit=100&page=3");
     assert.equal(recent.body.pagination.totalCount, 201);
@@ -163,16 +169,16 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
       (await get("logs", "?search=agent-a")).body.pagination.totalCount,
       251,
     );
-    userId = "b";
+    userId = "user_B";
     assert.equal((await get("usage")).body.plan, "pro");
     assert.equal((await get("usage")).body.monthly_requests, 333);
     assert.equal(
       (await get("alerts", "?filter=Reviewed")).body.alerts.length,
       0,
     );
-    userId = "a";
+    userId = "user_A";
     await db.exec(
-      "INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason,risk_level,timestamp) SELECT 'a','alert-bulk','email_send','BLOCK','Bulk alert',CASE WHEN g%3=0 THEN 'CRITICAL' WHEN g%3=1 THEN 'MEDIUM' ELSE 'LOW' END,now()-g*interval '1 second' FROM generate_series(1,330) g",
+      "INSERT INTO validation_logs(user_id,agent_id,action_type,final_verdict,reason,risk_level,timestamp) SELECT 'user_A','alert-bulk','email_send','BLOCK','Bulk alert',CASE WHEN g%3=0 THEN 'CRITICAL' WHEN g%3=1 THEN 'MEDIUM' ELSE 'LOW' END,now()-g*interval '1 second' FROM generate_series(1,330) g",
     );
     const bulk = await get("alerts", "?filter=All&limit=100&page=4");
     assert.equal(bulk.body.pagination.totalCount, 331);
@@ -208,12 +214,12 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
     );
     for (const q of ["?limit=1000", "?page=-1", "?filter=Other"])
       assert.equal((await get("alerts", q)).status, 400);
-    userId = "b";
+    userId = "user_B";
     assert.equal(
       (await get("alerts", "?filter=All")).body.pagination.totalCount,
       1,
     );
-    userId = "a";
+    userId = "user_A";
     const callbackUrl = "https://callback.example/receive";
     const registration = await post("callbacks", {
       action: "register",
@@ -227,7 +233,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
     });
     assert.equal(verified.status, 200);
     assert.match(verified.body.signingSecret, /^[a-f0-9]{64}$/);
-    userId = "b";
+    userId = "user_B";
     assert.equal(
       (await get("callbacks", "?user_id=a")).body.destinations.length,
       0,
@@ -237,7 +243,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
         await post("callbacks", {
           action: "delete",
           url: callbackUrl,
-          user_id: "a",
+          user_id: "user_A",
         })
       ).status,
       200,
@@ -257,7 +263,7 @@ test("account endpoints isolate two tenants, survive absent API keys, and reject
       1,
       "Another account challenge must be rejected before contacting any endpoint",
     );
-    userId = "a";
+    userId = "user_A";
     const own = await get("callbacks");
     assert.equal(own.body.destinations.length, 1);
     assert(own.body.destinations[0].verified_at);

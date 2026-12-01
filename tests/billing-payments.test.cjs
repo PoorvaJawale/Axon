@@ -10,6 +10,8 @@ function fixture(options = {}) {
   const now = Math.floor(Date.now() / 1000);
   const metadata = { ...options.metadata };
   const calls = [];
+  const identities = [];
+  const ownershipReads = [];
   const subscription = {
     id: "sub_fixture",
     plan_id: "plan_current",
@@ -22,11 +24,12 @@ function fixture(options = {}) {
   };
   const clerk = {
     users: {
-      getUser: async () => ({
+      getUser: async (id) => { identities.push({action:"read",id}); return ({
         privateMetadata: metadata,
         primaryEmailAddress: { emailAddress: "test@example.com" },
-      }),
+      }); },
       updateUserMetadata: async (id, data) => {
+        identities.push({action:"write",id});
         Object.assign(metadata, data.privateMetadata);
         calls.push({ type: "metadata", data });
       },
@@ -37,6 +40,7 @@ function fixture(options = {}) {
   let checkoutStarted = false;
   const database = {
     query: async (sql, values = []) => {
+      if(sql.includes("checkout_operations") || sql.includes("axon_account_quota")) ownershipReads.push({sql,owner:values[0]});
       if (sql.includes("take_rate_limit")) return [{ allowed: true }];
       if (sql.includes("axon_apply_billing")) {
         if (options.backendFailure) throw Error("Database unavailable");
@@ -170,6 +174,7 @@ function fixture(options = {}) {
       fetch: mockFetch,
       require(name) {
         if (name === "server-only") return {};
+        if (name === "@/lib/security/identity-map.cjs") return require("../lib/security/identity-map.cjs");
         if (name === "@/lib/db") return database;
         if (name === "next/server")
           return {
@@ -180,7 +185,8 @@ function fixture(options = {}) {
         if (name === "@clerk/nextjs/server")
           return {
             auth: async () => ({
-              userId: options.signedOut ? null : "user_fixture",
+              userId: options.signedOut ? null : (options.clerkUserId || "user_fixture"),
+              sessionClaims: options.issuer ? {iss:options.issuer} : undefined,
             }),
             clerkClient: async () => clerk,
           };
@@ -205,7 +211,7 @@ function fixture(options = {}) {
         body: JSON.stringify(body),
       }),
     );
-  return { post, load, calls, metadata, subscription, now };
+  return { post, load, calls, identities, ownershipReads, metadata, subscription, now };
 }
 
 test("signed checkout persists verified billing dates before metadata updates", async () => {
@@ -605,4 +611,53 @@ test("refund events cannot invent a new paid allowance or silently cancel a subs
       (c) => c.method === "POST" && c.url?.includes("api.razorpay.com"),
     ),
   );
+});
+
+const migrationIssuer = "https://clerk.example.com";
+function migrated(options = {}) {
+  return fixture({clerkUserId:"user_NewOwner",issuer:migrationIssuer,...options,env:{
+    AXON_IDENTITY_MIGRATION_ISSUER:migrationIssuer,
+    AXON_IDENTITY_MIGRATION_MAP:JSON.stringify([{clerkUserId:"user_NewOwner",accountOwnerId:"user_fixture"}]),
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_"+Buffer.from("clerk.example.com$").toString("base64"),
+    ...options.env,
+  }});
+}
+test("migrated activation preserves the legacy paid owner and billing dates while updating only the new Clerk identity", async () => {
+  const f=migrated({metadata:{razorpayPendingSubscriptionId:"sub_fixture"}});
+  const r=await f.post();
+  assert.equal(r.status,200);
+  const billing=f.calls.find(c=>c.type==="billing").body;
+  assert.equal(billing.user_id,"user_fixture");
+  assert.equal(billing.period_start,f.subscription.current_start);
+  assert.equal(billing.period_end,f.subscription.current_end);
+  assert(f.identities.length>0);
+  assert(f.identities.every(c=>c.id==="user_NewOwner"));
+  assert(f.ownershipReads.every(c=>c.owner==="user_fixture"));
+});
+test("migrated signed renewal resolves the current Clerk identity from legacy provider notes",async()=>{
+  const f=migrated();const r=await webhook(f,"subscription.charged");
+  assert.equal(r.status,200);
+  assert.equal(f.calls.find(c=>c.type==="billing").body.user_id,"user_fixture");
+  assert(f.identities.every(c=>c.id==="user_NewOwner"));
+});
+test("migrated status, cancellation and history retain provider ownership and current Clerk metadata",async()=>{
+  for(const route of ["status","cancel","history"]){
+    const f=migrated({metadata:{razorpaySubscriptionId:"sub_fixture"}});
+    const r=route==="status"?await f.load("app/webhook/subscription/route.ts").GET({url:"https://axon.example/webhook/subscription"}):route==="cancel"?await cancel(f):await f.load("app/webhook/billing-history/route.ts").GET();
+    assert.equal(r.status,200,route);
+    assert(f.identities.length>0);
+    assert(f.identities.every(c=>c.id==="user_NewOwner"),route);
+    assert(f.ownershipReads.every(c=>c.owner==="user_fixture"),route);
+  }
+});
+test("migrated checkout writes stable account ownership into new provider notes",async()=>{
+  const f=migrated({usageResponse:{plan:"free"}});
+  const r=await f.load("app/webhook/razorpay-subscribe/route.ts").POST(new Request("https://axon.example/webhook/razorpay-subscribe",{method:"POST",headers:{origin:"https://axon.example"}}));
+  assert.equal(r.status,200);
+  assert.equal(f.calls.find(c=>c.method==="POST"&&c.url.endsWith("/v1/subscriptions")).body.notes.clerk_user_id,"user_fixture");
+  assert(f.identities.every(c=>c.id==="user_NewOwner"));
+});
+test("an unrelated production user cannot activate a migrated owner's subscription",async()=>{
+  const f=migrated({clerkUserId:"user_Unrelated"});const r=await f.post({subscriptionId:"sub_fixture"});
+  assert.equal(r.status,403);assert(!f.calls.some(c=>c.type==="billing"));
 });

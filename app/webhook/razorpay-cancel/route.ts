@@ -1,3 +1,4 @@
+import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { assertSameOrigin, readObject, failure } from "@/lib/security/http";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
@@ -18,12 +19,13 @@ export async function POST(req: NextRequest) {
   }
 }
 async function handle(req: NextRequest) {
-  const { userId } = await auth();
-  if (!userId)
+  const { userId: clerkUserId, sessionClaims } = await auth();
+  if (!clerkUserId)
     return NextResponse.json(
       { error: "Sign in to cancel your subscription" },
       { status: 401 },
     );
+  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
   await limitRequest("razorpay-cancel", userId, 10);
   let body: { subscriptionId?: unknown; confirmed?: unknown };
   try {
@@ -39,7 +41,7 @@ async function handle(req: NextRequest) {
   }
   try {
     const client = await clerkClient();
-    const user = await client.users.getUser(userId);
+    const user = await client.users.getUser(clerkUserId);
     const subscription = await fetchSubscription(body.subscriptionId);
     requireOwnedSubscription(subscription, userId);
     const saved = user.privateMetadata.razorpayCancellation as
@@ -97,7 +99,7 @@ async function handle(req: NextRequest) {
       !["active", "cancelled"].includes(cancelled.status)
     )
       throw new Error("Unexpected cancellation response");
-    await client.users.updateUserMetadata(userId, {
+    await client.users.updateUserMetadata(clerkUserId, {
       privateMetadata: {
         razorpayCancellation: {
           subscriptionId: subscription.id,

@@ -1,3 +1,4 @@
+import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { accountUsage } from "@/lib/account-data";
 import {
   savedCheckout,
@@ -27,11 +28,12 @@ export async function POST(request: Request) {
   }
 }
 async function subscribe() {
-  const { userId } = await auth();
-  if (!userId) {
+  const { userId: clerkUserId, sessionClaims } = await auth();
+  if (!clerkUserId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
   await limitRequest("checkout", userId, 5);
   const usage = await accountUsage(userId);
   if (usage.plan !== "free" && usage.period_active)
@@ -92,7 +94,7 @@ async function subscribe() {
   }
 
   const client = await clerkClient();
-  const user = await client.users.getUser(userId);
+  const user = await client.users.getUser(clerkUserId);
   const email = user.primaryEmailAddress?.emailAddress ?? "";
   const durable = await savedCheckout(userId);
   const existingId =
@@ -173,7 +175,7 @@ async function subscribe() {
       throw new Error("Invalid provider response");
     await finishCheckout(userId, operationId, subscription.id);
     await client.users
-      .updateUserMetadata(userId, {
+      .updateUserMetadata(clerkUserId, {
         privateMetadata: { razorpayPendingSubscriptionId: subscription.id },
       })
       .catch(() => console.error("Checkout metadata needs reconciliation"));

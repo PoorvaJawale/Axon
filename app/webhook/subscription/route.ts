@@ -1,3 +1,4 @@
+import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { savedCheckout } from "@/lib/billing-state";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
@@ -9,17 +10,18 @@ import {
 } from "@/lib/razorpay";
 
 export async function GET(req: NextRequest) {
-  const { userId } = await auth();
-  if (!userId)
+  const { userId: clerkUserId, sessionClaims } = await auth();
+  if (!clerkUserId)
     return NextResponse.json(
       { error: "Sign in to manage your subscription" },
       { status: 401 },
     );
+  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
   try {
     await limitRequest("subscription-status", userId, 30);
     const durable = await savedCheckout(userId);
     const client = await clerkClient();
-    const user = await client.users.getUser(userId);
+    const user = await client.users.getUser(clerkUserId);
     const id =
       new URL(req.url).searchParams.get("subscriptionId") ||
       user.privateMetadata.razorpaySubscriptionId ||

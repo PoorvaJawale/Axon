@@ -1,3 +1,4 @@
+import { clerkIdentityForOwner } from "@/lib/security/account-identity";
 import { claimEvent, completeEvent, retryEvent } from "@/lib/billing-state";
 import { readText, failure } from "@/lib/security/http";
 import { NextRequest, NextResponse } from "next/server";
@@ -78,9 +79,9 @@ export async function POST(req: NextRequest) {
   }
 
   const type = event.event ?? "";
-  const clerkUserId = event.payload?.subscription?.entity?.notes?.clerk_user_id;
+  const accountOwnerId = event.payload?.subscription?.entity?.notes?.clerk_user_id;
 
-  if (!clerkUserId) {
+  if (!accountOwnerId) {
     // Not a subscription event we track — acknowledge so Razorpay stops retrying.
     return NextResponse.json({ received: true });
   }
@@ -106,6 +107,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     if (UPGRADE_EVENTS.includes(type) || DOWNGRADE_EVENTS.includes(type)) {
+      const { clerkUserId } = clerkIdentityForOwner(accountOwnerId);
       const id = event.payload?.subscription?.entity?.id;
       if (!id)
         return NextResponse.json(
@@ -113,12 +115,12 @@ export async function POST(req: NextRequest) {
           { status: 400 },
         );
       const subscription = await fetchSubscription(id);
-      requireOwnedSubscription(subscription, clerkUserId);
+      requireOwnedSubscription(subscription, accountOwnerId);
       // Resolve delayed cancellation/charge events against current provider state.
       if (subscription.status === "active") {
         const result = await activateSubscription(
           subscription,
-          clerkUserId,
+          accountOwnerId,
           Math.floor(Date.now() / 1000),
         );
         if (!result.ignored) {
@@ -137,7 +139,7 @@ export async function POST(req: NextRequest) {
         const client = await clerkClient();
         const user = await client.users.getUser(clerkUserId);
         if (user.privateMetadata.razorpaySubscriptionId === id) {
-          await setUserPlan(clerkUserId, "free", FREE_VALIDATION_LIMIT, {
+          await setUserPlan(accountOwnerId, "free", FREE_VALIDATION_LIMIT, {
             occurred_at: Math.floor(Date.now() / 1000),
           });
         }

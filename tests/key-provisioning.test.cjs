@@ -4,12 +4,16 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const ts = require("typescript");
-function fixture(verification = "verified") {
+function fixture(verification = "verified", migrated = false, missingMapping = false) {
+  const owner = migrated ? "user_OldOwner" : "owner";
+  const current = migrated ? "user_NewOwner" : "owner";
+  const clerkReads = [];
   const cache = {};
   let inserts = 0;
   const metadata = [];
   const db = {
-    async query(sql) {
+    async query(sql, values) {
+      if(migrated) assert.equal(values[0],sql.includes("pg_advisory_xact_lock") ? "provision:"+owner : owner);
       if (sql.includes("pg_advisory_xact_lock")) return { rows: [] };
       if (sql.includes("privacy_requests")) return { rows: [] };
       if (sql.startsWith("SELECT key_prefix"))
@@ -51,7 +55,7 @@ function fixture(verification = "verified") {
                 const http = load("lib/security/http.ts");
                 try {
                   http.assertSameOrigin(request);
-                  return http.privateJson(await run("owner"));
+                  return http.privateJson(await run(owner, current));
                 } catch (e) {
                   return http.failure(e);
                 }
@@ -62,12 +66,13 @@ function fixture(verification = "verified") {
             return {
               clerkClient: async () => ({
                 users: {
-                  getUser: async () => ({
+                  getUser: async (id) => { clerkReads.push(id); return ({
+                    externalId: migrated || missingMapping ? "user_OldOwner" : null,
                     primaryEmailAddress: {
                       emailAddress: "owner@example.com",
                       verification: { status: verification },
                     },
-                  }),
+                  }); },
                   updateUserMetadata: async (id, data) =>
                     metadata.push({ id, data }),
                 },
@@ -90,6 +95,7 @@ function fixture(verification = "verified") {
     post: load("app/webhook/create-api-key/route.ts").POST,
     inserts: () => inserts,
     metadata,
+    clerkReads,
   };
 }
 function request(body, type) {
@@ -161,4 +167,23 @@ test("an unverified primary email cannot provision a key or allowance", async ()
   );
   assert.equal(r.status, 403);
   assert.equal(f.inserts(), 0);
+});
+
+test("migrated default provisioning keeps the old account key and never refills its allowance", async () => {
+  const f=fixture("verified",true);
+  const response=await f.post(new Request("https://axon.example/webhook/create-api-key",{method:"POST",headers:{origin:"https://axon.example"}}));
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).alreadyProvisioned,true);
+  assert.equal(f.inserts(),0);
+  assert.deepEqual(f.clerkReads,["user_NewOwner"]);
+  assert(f.metadata.every(x=>x.id==="user_NewOwner"));
+});
+
+test("an imported profile without its reviewed ownership map cannot mint a replacement allowance or key", async () => {
+  const f=fixture("verified",false,true);
+  const response=await f.post(new Request("https://axon.example/webhook/create-api-key",{method:"POST",headers:{origin:"https://axon.example"}}));
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).code,"IDENTITY_CONTINUITY_REVIEW_REQUIRED");
+  assert.equal(f.inserts(),0);
+  assert.equal(f.metadata.length,0);
 });

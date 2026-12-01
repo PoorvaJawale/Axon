@@ -1,3 +1,4 @@
+import { clerkIdentityForOwner } from "@/lib/security/account-identity";
 import { clerkClient } from "@clerk/nextjs/server";
 import { query } from "@/lib/db";
 /** Only verified provider handlers call this. PostgreSQL remains the entitlement source. */
@@ -7,6 +8,7 @@ export async function setUserPlan(
   requestLimit: number,
   billing: { period_start?: number; period_end?: number; occurred_at: number },
 ) {
+  const identity = clerkIdentityForOwner(userId);
   const iso = (value: number | undefined) =>
     value === undefined ? null : new Date(value * 1000).toISOString();
   const rows = await query(
@@ -27,7 +29,7 @@ export async function setUserPlan(
   const client = await clerkClient();
   // Metadata is a convenience copy. Its failure must not roll back a saved entitlement.
   await client.users
-    .updateUserMetadata(userId, { privateMetadata: { axonPlan: plan } })
+    .updateUserMetadata(identity.clerkUserId, { privateMetadata: { axonPlan: plan } })
     .catch(() => console.error("Plan metadata needs reconciliation"));
   return { ignored: false };
 }

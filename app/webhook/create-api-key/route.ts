@@ -11,7 +11,7 @@ import {
 export async function POST(request: Request) {
   return accountRoute(
     request,
-    async (userId) => {
+    async (userId, clerkUserId) => {
       let body: Record<string, unknown> = {};
       if (request.body) {
         if (!request.headers.get("content-type")) {
@@ -24,7 +24,9 @@ export async function POST(request: Request) {
       const name =
         body.name === undefined ? undefined : boundedString(body.name, 60);
       const client = await clerkClient();
-      const user = await client.users.getUser(userId);
+      const user = await client.users.getUser(clerkUserId);
+      if (typeof user.externalId === "string" && user.externalId.startsWith("user_") && user.externalId !== userId)
+        throw new HttpError(503, "IDENTITY_CONTINUITY_REVIEW_REQUIRED", "Existing account ownership must be verified before creating keys.");
       if (user.primaryEmailAddress?.verification?.status !== "verified")
         throw new HttpError(
           403,
@@ -107,7 +109,7 @@ export async function POST(request: Request) {
       });
       // Customer secrets are never retained in Clerk. Database hashes remain the validation credential source.
       await client.users
-        .updateUserMetadata(userId, {
+        .updateUserMetadata(clerkUserId, {
           privateMetadata: {
             axonApiKey: null,
             axonKeyPrefix: result.keyPrefix,

@@ -4,7 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const vm = require("vm");
 const { PGlite } = require("@electric-sql/pglite");
-test("operator deletion is dry-run first, drains work, and retries partial identity failure without crossing tenants", async () => {
+for (const migrated of [false, true, "missing"]) test("operator deletion is dry-run first, drains work, and retries partial identity failure without crossing tenants" + (migrated ? " after identity migration" : ""), async () => {
+  const useMapping = migrated === true;
   const db = new PGlite();
   const id = "123e4567-e89b-12d3-a456-426614174000";
   let deleted = false,
@@ -21,11 +22,11 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     "CREATE TABLE axon_security.validation_jobs(user_id text,state text,lease_until timestamptz);CREATE TABLE axon_security.validation_inflight(user_id text,expires_at timestamptz);CREATE TABLE axon_security.callback_destinations(user_id text);",
   );
   await db.query(
-    "INSERT INTO axon_security.privacy_requests(id,user_id,kind) VALUES($1,'a','delete')",
+    "INSERT INTO axon_security.privacy_requests(id,user_id,kind) VALUES($1,'user_A','delete')",
     [id],
   );
   await db.exec(
-    "INSERT INTO api_keys(user_id,is_active) VALUES('a',true),('b',true);INSERT INTO axon_account_quota VALUES('a','free',NULL),('b','free',NULL);INSERT INTO validation_logs VALUES('a'),('b');",
+    "INSERT INTO api_keys(user_id,is_active) VALUES('user_A',true),('user_B',true);INSERT INTO axon_account_quota VALUES('user_A','free',NULL),('user_B','free',NULL);INSERT INTO validation_logs VALUES('user_A'),('user_B');",
   );
   async function run(apply) {
     const lines = [],
@@ -39,7 +40,7 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
         ? [
             "--apply",
             "--confirm-user",
-            "a",
+            "user_A",
             "--provider-retention-reviewed",
             "--backup-retention-reviewed",
             "--control-deploy-verified",
@@ -60,6 +61,11 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
             AXON_MAINTENANCE_DATABASE_URL:
               "postgres://fixture@db.example/test?sslmode=verify-full",
             CLERK_SECRET_KEY: "fixture",
+            ...(useMapping ? {
+              AXON_IDENTITY_MIGRATION_ISSUER:"https://clerk.example.com",
+              AXON_IDENTITY_MIGRATION_MAP:JSON.stringify([{clerkUserId:"user_NewA",accountOwnerId:"user_A"},{clerkUserId:"user_NewB",accountOwnerId:"user_B"}]),
+              NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_"+Buffer.from("clerk.example.com$").toString("base64"),
+            } : {}),
           },
           set exitCode(n) {
             state.exitCode = n;
@@ -67,9 +73,11 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
         },
         console: { log: (s) => lines.push(s), error: (s) => lines.push(s) },
         require: (n) =>
+          n.endsWith("identity-map.cjs") ? require("../lib/security/identity-map.cjs") :
           n.endsWith("privacy-ledger.cjs")
             ? {
-                writeOperatorTombstone: async () => {
+                writeOperatorTombstone: async ({userId}) => {
+                  assert.equal(userId,"user_A");
                   if (ledgerFailure) throw Error("Recovery ledger unavailable");
                   ledgerWrites++;
                 },
@@ -86,8 +94,10 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
               : {
                   createClerkClient: () => ({
                     users: {
-                      getUser: async () => ({ privateMetadata: {} }),
-                      deleteUser: async () => {
+                      getUser: async (clerkUserId) => { if(migrated === "missing") throw {status:404}; assert.equal(clerkUserId,useMapping ? "user_NewA":"user_A"); return {privateMetadata:{}}; },
+                      getUserList: async () => ({data:migrated === "missing" ? [{id:"user_NewA"}] : []}),
+                      deleteUser: async (clerkUserId) => {
+                        assert.equal(clerkUserId,useMapping ? "user_NewA":"user_A");
                         if (identityFailure)
                           throw Error("Provider unavailable");
                         deleted = true;
@@ -100,15 +110,22 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     return { lines, state };
   }
   try {
+    if(migrated === "missing") {
+      const blocked=await run(true);
+      assert.equal(blocked.state.exitCode,1);
+      assert.equal((await db.query("SELECT is_active FROM api_keys WHERE user_id='user_A'")).rows[0].is_active,true);
+      assert.equal(deleted,false);
+      return;
+    }
     await run(false);
     assert.equal(
-      (await db.query("SELECT is_active FROM api_keys WHERE user_id='a'"))
+      (await db.query("SELECT is_active FROM api_keys WHERE user_id='user_A'"))
         .rows[0].is_active,
       true,
     );
     await run(true);
     assert.equal(
-      (await db.query("SELECT is_active FROM api_keys WHERE user_id='a'"))
+      (await db.query("SELECT is_active FROM api_keys WHERE user_id='user_A'"))
         .rows[0].is_active,
       false,
     );
@@ -120,13 +137,13 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     assert.equal(
       (
         await db.query(
-          "SELECT count(*)::int AS n FROM validation_logs WHERE user_id='a'",
+          "SELECT count(*)::int AS n FROM validation_logs WHERE user_id='user_A'",
         )
       ).rows[0].n,
       1,
     );
     await db.exec(
-      "UPDATE axon_security.privacy_requests SET started_at=now()-interval '4 minutes';INSERT INTO axon_security.validation_inflight VALUES('a',now()+interval '1 hour')",
+      "UPDATE axon_security.privacy_requests SET started_at=now()-interval '4 minutes';INSERT INTO axon_security.validation_inflight VALUES('user_A',now()+interval '1 hour')",
     );
     assert.equal((await run(true)).state.exitCode, 1);
     assert.equal(deleted, false);
@@ -136,7 +153,7 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     assert.equal(
       (
         await db.query(
-          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='a'",
+          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='user_A'",
         )
       ).rows[0].n,
       1,
@@ -147,7 +164,7 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     assert.equal(
       (
         await db.query(
-          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='a'",
+          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='user_A'",
         )
       ).rows[0].n,
       0,
@@ -170,7 +187,7 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     assert.equal(
       (
         await db.query(
-          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='b'",
+          "SELECT count(*)::int AS n FROM api_keys WHERE user_id='user_B'",
         )
       ).rows[0].n,
       1,
@@ -178,7 +195,7 @@ test("operator deletion is dry-run first, drains work, and retries partial ident
     assert.equal(
       (
         await db.query(
-          "SELECT count(*)::int AS n FROM validation_logs WHERE user_id='b'",
+          "SELECT count(*)::int AS n FROM validation_logs WHERE user_id='user_B'",
         )
       ).rows[0].n,
       1,

@@ -1,3 +1,4 @@
+import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { savedCheckout } from "@/lib/billing-state";
 import { assertSameOrigin, readObject, failure } from "@/lib/security/http";
 import { limitRequest } from "@/lib/security/rate-limit";
@@ -21,12 +22,13 @@ export async function POST(req: NextRequest) {
   }
 }
 async function handle(req: NextRequest) {
-  const { userId } = await auth();
-  if (!userId)
+  const { userId: clerkUserId, sessionClaims } = await auth();
+  if (!clerkUserId)
     return NextResponse.json(
       { error: "Sign in to restore your subscription", code: "UNAUTHORIZED" },
       { status: 401 },
     );
+  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
   await limitRequest("razorpay-verify", userId, 10);
   let body: Record<string, unknown>;
   try {
@@ -36,7 +38,7 @@ async function handle(req: NextRequest) {
   }
   const client = await clerkClient();
   try {
-    const user = await client.users.getUser(userId);
+    const user = await client.users.getUser(clerkUserId);
     const durable = await savedCheckout(userId);
     const callback = typeof body.razorpay_subscription_id === "string";
     const id = callback
@@ -86,7 +88,7 @@ async function handle(req: NextRequest) {
         );
       }
     }
-    await client.users.updateUserMetadata(userId, {
+    await client.users.updateUserMetadata(clerkUserId, {
       privateMetadata: { razorpayPendingSubscriptionId: subscription.id },
     });
     const result = await activateSubscription(
@@ -103,7 +105,7 @@ async function handle(req: NextRequest) {
         },
         { status: 202 },
       );
-    await client.users.updateUserMetadata(userId, {
+    await client.users.updateUserMetadata(clerkUserId, {
       privateMetadata: {
         razorpaySubscriptionId: subscription.id,
         razorpayPendingSubscriptionId: null,
