@@ -1,0 +1,19 @@
+.axon-docs { overflow-wrap: anywhere; }
+.axon-docs :is(button, a, pre):focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.axon-docs :is(p, li) { max-width: 75ch; }
+.axon-docs main:focus { outline: none; }
+.axon-docs pre { overflow-wrap: normal; max-width: 100%; }
+.axon-docs pre code { font-variant-numeric: tabular-nums; }
+.ad-pages { display: flex; gap: 24px; margin: 0 0 32px; font-size: 14px; }
+.ad-pages a { padding: 8px 0; color: var(--muted-foreground); text-decoration: none; }
+.ad-pages a:hover, .ad-pages a[aria-current] { color: var(--primary); text-decoration: underline; text-underline-offset: 8px; }
+.ad-skip { position: fixed; top: 8px; left: 16px; z-index: 100; background: var(--primary); color: var(--primary-foreground); padding: 10px 16px; transform: translateY(-160%); }
+.ad-skip:focus { transform: none; }
+@media (max-width: 640px) { .axon-docs pre { font-size: 12px; } .axon-docs th, .axon-docs td { padding-left: 14px; padding-right: 14px; } }
+
+.axon-docs .grid > * { min-width: 0; }
+@media (max-width: 1023px) {
+  .axon-docs aside nav { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; }
+  .axon-docs aside nav > p { display: none; }
+  .axon-docs aside nav button { flex: none; width: auto; gap: 12px; min-height: 40px; white-space: nowrap; }
+}

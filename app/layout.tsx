@@ -20,6 +20,7 @@ export default async function RootLayout({
   await connection(); // Per-request rendering keeps CSP script nonces consistent.
   return (
     <ClerkProvider
+      dynamic
       afterSignOutUrl="/"
       appearance={{
         theme: dark,

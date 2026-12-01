@@ -1,4 +1,48 @@
 // Read-only cloud build check. Provider secrets stay in their deployment env.
+// Retry only transient read failures; never accept an unverified plan.
+async function lookupPlan(key, secret, id) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(
+        "https://api.razorpay.com/v1/plans/" + encodeURIComponent(id),
+        {
+          headers: {
+            Authorization: "Basic " + Buffer.from(key + ":" + secret).toString("base64"),
+          },
+          redirect: "error",
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+      if (!response.ok) {
+        await response.body?.cancel();
+        if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+          continue;
+        }
+        throw Error("PAYMENT_PLAN_LOOKUP_FAILED_HTTP_" + response.status);
+      }
+      let text = "", size = 0;
+      for await (const chunk of response.body) {
+        size += chunk.byteLength;
+        if (size > 16384) {
+          throw Error("PAYMENT_PLAN_RESPONSE_TOO_LARGE");
+        }
+        text += Buffer.from(chunk).toString("utf8");
+      }
+      try { return JSON.parse(text); }
+      catch { throw Error("PAYMENT_PLAN_RESPONSE_INVALID"); }
+    } catch (error) {
+      const timeout = error.name === "TimeoutError" || error.name === "AbortError";
+      const transient = timeout || error instanceof TypeError;
+      if (!transient) throw error;
+      if (attempt === 2) {
+        throw Error(timeout ? "PAYMENT_PLAN_LOOKUP_TIMED_OUT" : "PAYMENT_PLAN_LOOKUP_UNAVAILABLE");
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+    }
+  }
+}
+
 async function main() {
   const key = process.env.RAZORPAY_KEY_ID,
     secret = process.env.RAZORPAY_KEY_SECRET,
@@ -18,26 +62,7 @@ async function main() {
       : "unknown";
   if (process.env.VERCEL_ENV === "production" && mode !== "live")
     throw Error("PRODUCTION_PAYMENTS_REQUIRE_LIVE_MODE");
-  const response = await fetch(
-    "https://api.razorpay.com/v1/plans/" + encodeURIComponent(id),
-    {
-      headers: {
-        Authorization:
-          "Basic " + Buffer.from(key + ":" + secret).toString("base64"),
-      },
-      redirect: "error",
-      signal: AbortSignal.timeout(10000),
-    },
-  );
-  if (!response.ok) throw Error("PAYMENT_PLAN_LOOKUP_FAILED");
-  let text = "",
-    size = 0;
-  for await (const chunk of response.body) {
-    size += chunk.byteLength;
-    if (size > 16384) throw Error("PAYMENT_PLAN_RESPONSE_TOO_LARGE");
-    text += Buffer.from(chunk).toString("utf8");
-  }
-  const plan = JSON.parse(text),
+  const plan = await lookupPlan(key, secret, id),
     summary = {
       provider: "Razorpay",
       mode,
