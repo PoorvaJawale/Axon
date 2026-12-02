@@ -14,7 +14,8 @@
     "backend:generate": "node backend/n8n/build-workflows.cjs",
     "backend:check": "node scripts/check-workflows.cjs",
     "launch:preflight": "node scripts/preflight.cjs",
-    "audit:production": "npm audit --omit=dev --audit-level=high"
+    "audit:production": "npm audit --omit=dev --audit-level=high",
+    "source:prepare": "node scripts/prepare-source-release.cjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.23",

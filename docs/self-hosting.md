@@ -58,3 +58,19 @@ Verify signup/recovery, tenant isolation, sync/async validation, callbacks, quot
 This change adds the approved MIT license, portable schema/bootstrap and reproducible inactive workflow generation. It preserves the production identity-continuity implementation. Source regeneration and database migration tests are synthetic; a real provider-backed installation is still a separate acceptance gate.
 
 A clean install exposed a critical development-only cross-spawn advisory (GHSA-ghv9-86vm-4v8m). The lockfile now selects compatible patched cross-spawn 7.1.2. Production dependency audit was clear; seven moderate development-tool findings involving minimatch/typescript-eslint still need a separately reviewed update. Do not call the full dependency or source/history/asset audit complete.
+
+## Fresh native n8n setup
+
+`prepare` and `start` initialize only an empty local stack; they do not create a production owner or bind provider credentials. Keep the local editor on loopback. Create your own local n8n owner at http://localhost:5688 when using the UI. Import exactly the three top-level hardened JSON files, all inactive. Do not import the historical reference directory.
+
+Create one native PostgreSQL credential for this local stack: host `postgres`, port `5432`, database `axon_staging`, user `axon_staging_validator`, and the generated `STAGING_VALIDATOR_PASSWORD` from ignored `.cache/staging/.env`. Disable SSL only inside this local Docker network. Bind it to every PostgreSQL node in all three workflows. These values and the local no-TLS configuration must not be reused for production.
+
+Use your own dedicated development model-provider credential for the model nodes, configure the documented fixed model, and set a provider-side spending cap before any model requests. No model keys are included in the source package. Start with malformed-input and invalid-key requests, which should be rejected before a model call. Publish the validation, worker and status workflows only after the required credentials, role restrictions and test endpoints are configured. Actual model, Clerk signup/recovery and payment lifecycle acceptance require separate controlled provider tests; a successful import or database check is insufficient.
+
+The 2 December audit preparation updates the compatible development lint dependency family to typescript-eslint 8.74.0 / minimatch 11.0.10; the earlier seven findings are cleared in this candidate's full npm audit. Run npm audit again for the exact version you deploy.
+
+## Source-only distribution candidate
+
+Run `npm run source:prepare -- candidate-name` to create a new allowlisted folder under ignored `.cache/source-release`. The builder refuses an existing destination, symlinks, forbidden environment/cache/history paths and recognizable provider secrets, checks dependency inventory freshness, and records per-file hashes. It does not publish, upload or rewrite Git history. Manual review is still required: pattern matching does not prove the absence of every secret or personal value.
+
+The package excludes unused starter/concept assets, private operations and owner-specific deployment/backup/deletion tools. Their four operator-only test suites are excluded; all included source-package tests must pass independently. README.md in the package is the generic source guide rather than the hosted operator README. Review SOURCE_MANIFEST.json and all included assets before approving publication. No compiled dependencies or container images are redistributed by this builder.
