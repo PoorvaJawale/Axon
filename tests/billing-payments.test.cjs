@@ -661,3 +661,48 @@ test("an unrelated production user cannot activate a migrated owner's subscripti
   const f=migrated({clerkUserId:"user_Unrelated"});const r=await f.post({subscriptionId:"sub_fixture"});
   assert.equal(r.status,403);assert(!f.calls.some(c=>c.type==="billing"));
 });
+
+
+test("restore preserves a cancelled subscription's confirmed current paid cycle without charging", async () => {
+  const f = fixture({ subscription: { status: "cancelled" }, metadata: { razorpaySubscriptionId: "sub_fixture" } });
+  const r = await f.post({ subscriptionId: "sub_fixture" });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.plan, "pro");
+  const billing = f.calls.find(c => c.type === "billing").body;
+  assert.equal(billing.period_start, f.subscription.current_start);
+  assert.equal(billing.period_end, f.subscription.current_end);
+  assert(!f.calls.some(c => c.method !== "GET" && c.url?.includes("api.razorpay.com")));
+});
+
+test("cancellation webhook preserves the matching subscription's unexpired paid period", async () => {
+  const f = fixture({ subscription: { status: "cancelled" }, metadata: { razorpaySubscriptionId: "sub_fixture" } });
+  const r = await webhook(f, "subscription.cancelled");
+  assert.equal(r.status, 200);
+  const billing = f.calls.filter(c => c.type === "billing");
+  assert.equal(billing.length, 1);
+  assert.equal(billing[0].body.plan, "pro");
+  assert.equal(billing[0].body.period_start, f.subscription.current_start);
+  assert.equal(billing[0].body.period_end, f.subscription.current_end);
+});
+
+for (const [label, changes] of [
+  ["expired", {current_end: Math.floor(Date.now()/1000)-1}],
+  ["unpaid", {paid_count: 0}],
+  ["future", {current_start: Math.floor(Date.now()/1000)+100}],
+  ["undated", {current_start:null,current_end:null}],
+]) test("cancelled " + label + " subscription cannot restore Pro", async () => {
+  const f = fixture({subscription:{status:"cancelled",...changes}});
+  const r = await f.post({subscriptionId:"sub_fixture"});
+  assert.equal(r.status,503);
+  assert.equal(r.body.code,"ACTIVATION_PENDING");
+  assert(!f.calls.some(c=>c.type==="billing"));
+});
+
+
+test("a delayed charge after cancellation still restores its verified unexpired paid cycle", async () => {
+  const f=fixture({subscription:{status:"cancelled"}});
+  const r=await webhook(f,"subscription.charged");
+  assert.equal(r.status,200);
+  assert.equal(f.calls.find(c=>c.type==="billing").body.plan,"pro");
+  assert.equal(f.metadata.razorpaySubscriptionId,"sub_fixture");
+});

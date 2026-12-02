@@ -10,6 +10,7 @@ import {
   activateSubscription,
   BillingSyncError,
   fetchSubscription,
+  hasCurrentPaidAccess,
   requireOwnedSubscription,
 } from "@/lib/razorpay";
 
@@ -79,7 +80,8 @@ export async function POST(req: NextRequest) {
   }
 
   const type = event.event ?? "";
-  const accountOwnerId = event.payload?.subscription?.entity?.notes?.clerk_user_id;
+  const accountOwnerId =
+    event.payload?.subscription?.entity?.notes?.clerk_user_id;
 
   if (!accountOwnerId) {
     // Not a subscription event we track — acknowledge so Razorpay stops retrying.
@@ -117,7 +119,10 @@ export async function POST(req: NextRequest) {
       const subscription = await fetchSubscription(id);
       requireOwnedSubscription(subscription, accountOwnerId);
       // Resolve delayed cancellation/charge events against current provider state.
-      if (subscription.status === "active") {
+      if (
+        subscription.status === "active" ||
+        (UPGRADE_EVENTS.includes(type) && hasCurrentPaidAccess(subscription))
+      ) {
         const result = await activateSubscription(
           subscription,
           accountOwnerId,
@@ -139,9 +144,22 @@ export async function POST(req: NextRequest) {
         const client = await clerkClient();
         const user = await client.users.getUser(clerkUserId);
         if (user.privateMetadata.razorpaySubscriptionId === id) {
-          await setUserPlan(accountOwnerId, "free", FREE_VALIDATION_LIMIT, {
-            occurred_at: Math.floor(Date.now() / 1000),
-          });
+          if (
+            subscription.status === "cancelled" &&
+            hasCurrentPaidAccess(subscription)
+          ) {
+            // Keep the already-paid cycle; cancellation must not revoke it early.
+            // Reapplying this same period does not reset the account's usage.
+            await activateSubscription(
+              subscription,
+              accountOwnerId,
+              Math.floor(Date.now() / 1000),
+            );
+          } else {
+            await setUserPlan(accountOwnerId, "free", FREE_VALIDATION_LIMIT, {
+              occurred_at: Math.floor(Date.now() / 1000),
+            });
+          }
         }
       } else if (UPGRADE_EVENTS.includes(type)) {
         throw new Error("Paid subscription is not active yet");
