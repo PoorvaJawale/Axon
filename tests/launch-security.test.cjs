@@ -283,6 +283,12 @@ test("migrations preserve quota, share allowance, enforce idempotency and durabl
       ).rows[0].free_used,
       100,
     );
+    // Restoring a paid cycle after an early cancellation downgrade must not refill it.
+    await db.exec("SELECT axon_apply_billing(user_id,'pro',period_start,period_end,now(),0) FROM axon_account_quota WHERE user_id='owner'");
+    const restoredPaidCycle = (await db.query("SELECT plan,paid_used,free_used FROM axon_account_quota WHERE user_id='owner'")).rows[0];
+    assert.equal(restoredPaidCycle.plan, "pro");
+    assert.equal(restoredPaidCycle.paid_used, 123);
+    assert.equal(restoredPaidCycle.free_used, 100);
     // Durable checkout insert admits one creator even for overlapping attempts.
     const starts = await Promise.all([
       db.query(
