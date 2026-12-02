@@ -50,3 +50,11 @@ Encrypted recovery copies and their separate key live under ignored D: folders. 
 Passing checks and synthetic smoke results are not an enterprise compliance certification, measured SLA or production accuracy/capacity guarantee. Remaining provider lifecycle, browser isolation, load and recovery gates are recorded in operations. Public support: axonapi2026@gmail.com.
 
 Current launch gates and latest acceptance: [checklist closure](docs/operations/launch-closure-2026-11-03.md). Run `npm run launch:preflight -- --public-launch` against the intended production environment before wider paid launch; it rejects development Clerk keys and a missing owned domain without changing existing login. This local check does not verify DNS ownership or migrate identities.
+
+## License and self-hosting preparation
+
+Axon-owned source is licensed under [MIT](LICENSE). Third-party software, fonts, marks and other assets retain their own terms; this license does not relicense them. Dependency notices and asset-rights review remain release gates.
+
+Read the [self-hosting preparation guide](docs/self-hosting.md). Run `npm run backend:generate` to regenerate only the three inactive hardened validation workflows from committed templates and policy source. Use `npm run backend:generate -- --out <directory>` for an alternate output folder. Historical reference exports are not part of this generated manifest and must not be activated.
+
+The local empty-database bootstrap reads `backend/schema/baseline.sql` and `baseline-functions.sql`, followed by migrations and role grants. Never apply the baseline to an existing database. No production account data, credentials or inspected operational functions are needed for source regeneration. Full provider-backed self-hosting acceptance remains pending; this is not a turnkey production deployment claim.
