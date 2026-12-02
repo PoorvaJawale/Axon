@@ -149,10 +149,10 @@ test("migrations preserve quota, share allowance, enforce idempotency and durabl
   const db = new PGlite();
   try {
     await db.exec(
-      fs.readFileSync("tests/fixtures/inspected-schema.sql", "utf8"),
+      fs.readFileSync("backend/schema/baseline.sql", "utf8"),
     );
     await db.exec(
-      fs.readFileSync("backend/inspection/current-functions.sql", "utf8"),
+      fs.readFileSync("backend/schema/baseline-functions.sql", "utf8"),
     );
     for (const name of fs.readdirSync("backend/migrations").sort())
       await db.exec(fs.readFileSync("backend/migrations/" + name, "utf8"));

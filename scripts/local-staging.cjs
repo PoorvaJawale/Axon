@@ -48,8 +48,8 @@ function prepare() {
   const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
   const sql = [
     "-- LOCAL STAGING ONLY. Initialized once by this project's isolated Postgres container.",
-    read("tests/fixtures/inspected-schema.sql"),
-    read("backend/inspection/current-functions.sql"),
+    read("backend/schema/baseline.sql"),
+    read("backend/schema/baseline-functions.sql"),
     ...fs
       .readdirSync(path.join(root, "backend/migrations"))
       .filter((n) => n.endsWith(".sql"))

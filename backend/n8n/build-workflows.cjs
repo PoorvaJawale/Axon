@@ -3,18 +3,30 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const judgeInstructions = require("./judge-instructions.cjs");
-const source = process.argv[2];
-if (!source)
-  throw Error(
-    "Pass the folder containing the supplied workflow exports. Originals are read only.",
-  );
-const out = path.resolve("backend/workflows");
+// Default generation is self-contained. A positional folder retains the historical
+// import/sanitization mode for operator compatibility; it is never needed by a clone.
+const args = process.argv.slice(2);
+let source;
+let output = "backend/workflows";
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--out") {
+    if (!args[i + 1]) throw Error("--out requires a directory");
+    output = args[++i];
+  } else if (args[i].startsWith("--") || source) {
+    throw Error("Use [legacy-export-folder] [--out directory]");
+  } else source = args[i];
+}
+const out = path.resolve(output);
 fs.mkdirSync(out, { recursive: true });
 const policy = fs
   .readFileSync("backend/n8n/policy.cjs", "utf8")
+  .replace(/\r\n/g, "\n")
   .replace(/module\.exports\s*=[\s\S]*$/, "");
 const read = (name) =>
-  JSON.parse(fs.readFileSync(path.join(source, name + " (1).json"), "utf8"));
+  JSON.parse(fs.readFileSync(
+    source ? path.join(source, name + " (1).json") : path.join(__dirname, "templates", "validation.json"),
+    "utf8",
+  ));
 const node = (w, name) => {
   const n = w.nodes.find((n) => n.name === name);
   if (!n) throw Error("Missing node " + name);
@@ -521,7 +533,7 @@ edge(status, "Status Webhook", "Authenticate");
 edge(status, "Authenticate", "Read Status");
 edge(status, "Read Status", "Respond Status");
 save(status, "validation-status.hardened.json");
-for (const name of [
+if (source) for (const name of [
   "Alerts API",
   "API Keys API",
   "Axon Health",

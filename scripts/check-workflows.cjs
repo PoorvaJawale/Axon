@@ -2,7 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const folder = path.resolve("backend/workflows");
+const folder = path.resolve(process.argv[2] || "backend/workflows");
 const manifest = JSON.parse(
   fs.readFileSync(path.join(folder, "manifest.json")),
 );
@@ -15,6 +15,7 @@ for (const item of manifest) {
   const w = JSON.parse(bytes);
   if (w.active || w.pinData) throw Error("Unsafe workflow export");
   const names = new Set(w.nodes.map((n) => n.name));
+  if (names.size !== w.nodes.length) throw Error("Duplicate workflow node name");
   for (const n of w.nodes) {
     if (n.credentials) throw Error("Credentials included");
     if (n.type === "n8n-nodes-base.code")

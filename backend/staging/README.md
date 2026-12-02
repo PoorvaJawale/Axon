@@ -1,6 +1,6 @@
 # Local staging
 
-This stack is isolated from Railway and Vercel. It contains no production records or provider credentials. PostgreSQL and n8n bind only to loopback; the local HTTP/unencrypted PostgreSQL configuration is for this machine, never deployment. n8n and its external JavaScript runner are both pinned to the owner's version, 2.43.6. PostgreSQL is pinned to major 17; confirm the actual provider major version before treating this as parity testing.
+This stack is isolated from Railway and Vercel. It contains no production records or provider credentials. PostgreSQL and n8n bind only to loopback; the local HTTP/unencrypted PostgreSQL configuration is for this machine, never deployment. The current Compose file pins n8n and its external JavaScript runner to matching 2.45.7 image digests. PostgreSQL remains pinned to major 17; recovered production uses PostgreSQL 18, so this is not database-version parity testing. Dated notes below record earlier observations and versions. See docs/self-hosting.md for current preparation limits.
 
 Commands from the repository root:
 
@@ -13,7 +13,7 @@ node scripts/local-staging.cjs stop
 
 `prepare` generates random local-only secrets and a bootstrap SQL file in ignored `.cache/staging`, then validates Compose without starting Docker. Do not paste or commit these files. Existing generated secrets are preserved. `start` needs Docker Desktop running and adequate disk space; Windows starts are blocked below 5 GB free on C:. Docker images/WSL disk storage are controlled by Docker Desktop and may still use C: even though bind-mounted application data is on D:. The 5 GB guard is a minimum, not a guarantee that an image download fits.
 
-The database initializes once, using the reconstructed schema, inspected quota functions, additive migrations and group grants. It creates separate `axon_staging_web` and `axon_staging_validator` login roles. No owner/account is seeded. It does not reset or reinitialize an existing data directory. Re-running prepare updates the bootstrap file but does not apply it to an initialized database.
+The database initializes once, using the generic empty-database baseline and functions in backend/schema, additive migrations and group grants. It no longer reads backend/inspection. Regenerate the three hardened inactive workflow exports with npm run backend:generate before importing them. It creates separate `axon_staging_web` and `axon_staging_validator` login roles. No owner/account is seeded. It does not reset or reinitialize an existing data directory. Re-running prepare updates the bootstrap file but does not apply it to an initialized database.
 
 Open http://localhost:5688 and create your local owner account. The three top-level hardened workflows have already been imported and their PostgreSQL nodes bound to a generated local-only validator credential. They remain unpublished. The ten reference workflows were not imported. PostgreSQL uses host `postgres`, port 5432, database `axon_staging`, user `axon_staging_validator`; SSL is disabled only on this private local Docker network. Do not bind live Railway credentials.
 
