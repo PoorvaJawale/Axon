@@ -8,7 +8,7 @@ export default function Policy() {
       description="What Axon processes and how to contact us about your data."
     >
       <div className="ap-policy">
-        <p>Updated 3 November 2026.</p>
+        <p>Updated 3 December 2026.</p>
         <section>
           <h2>Data processed</h2>
           <p>
@@ -32,15 +32,25 @@ export default function Policy() {
           </p>
         </section>
         <section>
+          <h2>Encrypted operational backups</h2>
+          <p>
+            Encrypted operational backups may be stored in an owner-controlled
+            Google Drive account. Decryption keys are held separately from the
+            backup files. Backups can retain older records until their retention
+            and rotation steps complete. Before a restored system is activated,
+            recorded account-deletion obligations must be reconciled.
+          </p>
+        </section>
+        <section>
           <h2>Model-provider retention</h2>
           <p>
             We disable optional storage of model responses. OpenAI may still
             retain content under its abuse-monitoring rules and applicable
             account settings. This does not provide zero data retention. See{" "}
             <a href="https://developers.openai.com/api/docs/guides/your-data">
-              OpenAI’s data controls
+              OpenAIâ€™s data controls
             </a>{" "}
-            for the provider’s current terms and exceptions.
+            for the providerâ€™s current terms and exceptions.
           </p>
         </section>
         <section>
@@ -61,8 +71,10 @@ export default function Policy() {
             deletion. Requests are reviewed by support and are not immediate
             deletion commands. Billing records or backups may require separate
             retention and handling; support will explain what is removed and any
-            remaining retention. Cancel subscription renewal separately before
-            closing your account.
+            remaining retention. An application-data export does not
+            automatically collect records held by identity, payment or support
+            providers. Cancel subscription renewal separately before closing
+            your account.
           </p>
         </section>
         <section>
@@ -73,7 +85,7 @@ export default function Policy() {
           </p>
         </section>
         <p>
-          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> ·{" "}
+          <a href="/privacy">Privacy</a> Â· <a href="/terms">Terms</a> Â·{" "}
           <a href="/refunds">Cancellation and refunds</a>
         </p>
       </div>
