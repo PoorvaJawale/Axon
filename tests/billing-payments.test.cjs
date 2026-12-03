@@ -30,6 +30,7 @@ function fixture(options = {}) {
       }); },
       updateUserMetadata: async (id, data) => {
         identities.push({action:"write",id});
+        if (options.metadataFailure) throw Error("Metadata unavailable");
         Object.assign(metadata, data.privateMetadata);
         calls.push({ type: "metadata", data });
       },
@@ -705,4 +706,14 @@ test("a delayed charge after cancellation still restores its verified unexpired 
   assert.equal(r.status,200);
   assert.equal(f.calls.find(c=>c.type==="billing").body.plan,"pro");
   assert.equal(f.metadata.razorpaySubscriptionId,"sub_fixture");
+});
+
+
+test("Clerk metadata-copy failures cannot block or misreport a saved paid entitlement", async () => {
+  const f=fixture({metadataFailure:true,savedCheckout:{subscription_id:"sub_fixture"}});
+  const r=await f.post({subscriptionId:"sub_fixture"});
+  assert.equal(r.status,200);assert.equal(r.body.success,true);assert.equal(r.body.plan,"pro");
+  const billing=f.calls.filter(c=>c.type==="billing");assert.equal(billing.length,1);
+  assert.equal(billing[0].body.period_start,f.subscription.current_start);
+  assert.equal(billing[0].body.period_end,f.subscription.current_end);
 });

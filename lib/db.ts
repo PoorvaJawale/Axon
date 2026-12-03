@@ -1,4 +1,5 @@
 import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 let pool: Pool | undefined;
 export function database() {
@@ -21,12 +22,14 @@ export function database() {
       connectionString,
       ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
       max: 3,
-      idleTimeoutMillis: 15_000,
+      idleTimeoutMillis: 5_000,
       connectionTimeoutMillis: 5_000,
       statement_timeout: 10_000,
       idle_in_transaction_session_timeout: 15_000,
       application_name: "axon-control",
     });
+    // Keep the Vercel request alive until idle clients can close before suspension.
+    attachDatabasePool(pool);
     pool.on("error", () => console.error("Database idle connection failed"));
   }
   // TLS verification follows pg/connection-string configuration. Never disable certificate verification here.

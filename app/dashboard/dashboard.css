@@ -275,6 +275,9 @@
  .dash-keys-page .dash-header-actions { justify-content: start; }
 }
 
-@media (max-width: 850px) { .dash-billing .dash-page-header { flex-wrap: wrap; } .dash-billing .dash-page-header > div:first-child { flex-basis: 100%; min-width: 0; } .dash-billing .dash-header-actions { width: 100%; flex-wrap: wrap; } }
+@media (max-width: 850px) { .dash-billing .dash-page-header { grid-template-columns: minmax(0,1fr); } .dash-billing .dash-page-header > div:first-child { min-width: 0; } .dash-billing .dash-header-actions { width: 100%; flex-wrap: wrap; justify-content: start; } }
 
 .dash-account-settings {flex:none !important;min-height:0 !important;} .dash-account-settings summary {cursor:pointer;font-weight:600;} .dash-account-settings[open] {max-height:55vh;overflow:auto;} .dash-account-settings form {display:grid;gap:10px;} .dash-account-settings ul {padding-left:18px;}
+
+.dash-activation-status { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 0; border-bottom: 1px solid var(--dash-border, #ffffff14); }
+.dash-activation-status p { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.6; color: var(--dash-muted, #a1aaa6); overflow-wrap: anywhere; }

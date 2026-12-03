@@ -1,7 +1,8 @@
 "use client";
 
 import { PrivacySettings } from "@/components/dashboard/account-settings";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { verifySubscriptionActivation } from "@/lib/billing-activation";
 import useSWR from "swr";
 import { useAuth } from "@/app/context/AuthContext";
 import { Building, CheckCircle, Download } from "lucide-react";
@@ -68,6 +69,11 @@ export default function BillingPage() {
   const [recoverySubscriptionId, setRecoverySubscriptionId] = useState("");
   const [isProcessingCheckout, setIsProcessingCheckout] = useState(false);
   const [isCheckoutSuccess, setIsCheckoutSuccess] = useState(false);
+  const [activationState, setActivationState] = useState<
+    "idle" | "checking" | "pending" | "success"
+  >("idle");
+  const checkoutCallback = useRef<Record<string, string> | null>(null);
+  const checkoutCompleted = useRef(false);
 
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [cancelLookupId, setCancelLookupId] = useState("");
@@ -193,38 +199,33 @@ export default function BillingPage() {
       document.body.appendChild(s);
     });
 
-  const restoreSubscription = async (callback?: Record<string, string>) => {
+  const restoreSubscription = async (
+    callback?: Record<string, string>,
+    automatic = false,
+  ) => {
     setIsProcessingCheckout(true);
     setCheckoutError("");
+    if (automatic) {
+      setIsCheckoutOpen(false);
+      setActivationState("checking");
+    }
     try {
-      const response = await fetch("/webhook/razorpay-verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          callback || {
-            subscriptionId: recoverySubscriptionId.trim() || undefined,
-          },
-        ),
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || data?.success !== true) {
+      const result = await verifySubscriptionActivation(
+        callback || {
+          subscriptionId: recoverySubscriptionId.trim() || undefined,
+        },
+      );
+      if (!result.success) {
         setPaymentNeedsReview(true);
-        setCheckoutError(
-          data?.error ||
-            "Activation is still pending. Retry activation; do not make another payment.",
-        );
+        setCheckoutError(result.error);
+        if (automatic) setActivationState("pending");
         return;
       }
-      setIsCheckoutSuccess(true);
+      setIsCheckoutSuccess(!automatic);
       setPaymentNeedsReview(false);
+      setActivationState("success");
       updatePlan("Pro");
-      void mutateUsage();
-      void mutateHistory();
-    } catch {
-      setPaymentNeedsReview(true);
-      setCheckoutError(
-        "Activation was interrupted. Check activation again without making another payment.",
-      );
+      void Promise.allSettled([mutateUsage(), mutateHistory()]);
     } finally {
       setIsProcessingCheckout(false);
     }
@@ -272,6 +273,7 @@ export default function BillingPage() {
 
       const Razorpay = (window as RazorpayWindow).Razorpay;
       if (!Razorpay) throw new Error("Checkout unavailable");
+      checkoutCompleted.current = false;
       const rzp = new Razorpay({
         key: keyId,
         subscription_id: subscriptionId,
@@ -279,15 +281,14 @@ export default function BillingPage() {
         description: "Axon Pro — 5,000 validations/month",
         theme: { color: "#37e39b" },
         handler: async (response: Record<string, string>) => {
+          checkoutCompleted.current = true;
+          checkoutCallback.current = response;
           setRecoverySubscriptionId(subscriptionId);
-          setPaymentNeedsReview(true);
-          setIsCheckoutOpen(true);
-          await restoreSubscription(response);
+          await restoreSubscription(response, true);
         },
         modal: {
           ondismiss: () => {
-            setIsProcessingCheckout(false);
-            setIsCheckoutOpen(true);
+            if (!checkoutCompleted.current) setIsProcessingCheckout(false);
           },
         },
       });
@@ -381,6 +382,43 @@ export default function BillingPage() {
           </button>
         )}
       </PageHeader>
+      {activationState !== "idle" && (
+        <section
+          className="dash-activation-status"
+          aria-label="Subscription activation"
+          aria-live="polite"
+          aria-busy={activationState === "checking"}
+        >
+          <Status tone={activationState === "success" ? "green" : "neutral"}>
+            {activationState === "checking"
+              ? "Finishing Pro activation…"
+              : activationState === "success"
+                ? "Pro is active"
+                : "Activation needs attention"}
+          </Status>
+          <p>
+            {activationState === "checking"
+              ? "Verifying your existing payment and updating your plan. Please do not pay again."
+              : activationState === "success"
+                ? "Your verified paid period is available. View your plan and usage below."
+                : checkoutError}
+          </p>
+          {activationState === "pending" && (
+            <button
+              className="dash-button"
+              disabled={isProcessingCheckout}
+              onClick={() =>
+                void restoreSubscription(
+                  checkoutCallback.current || undefined,
+                  true,
+                )
+              }
+            >
+              Check activation — no payment
+            </button>
+          )}
+        </section>
+      )}
       <nav
         className="dash-segments dash-billing-tabs"
         aria-label="Billing views"
@@ -515,6 +553,9 @@ export default function BillingPage() {
                     <button
                       className="dash-button dash-button-primary"
                       onClick={handleUpgradeClick}
+                      disabled={
+                        isProcessingCheckout || activationState === "pending"
+                      }
                     >
                       Upgrade to Pro
                     </button>
