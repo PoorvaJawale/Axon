@@ -28,7 +28,10 @@ async function handle(req: NextRequest) {
       { error: "Sign in to restore your subscription", code: "UNAUTHORIZED" },
       { status: 401 },
     );
-  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
+  const { accountOwnerId: userId } = accountIdentityFromSession(
+    clerkUserId,
+    sessionClaims?.iss,
+  );
   await limitRequest("razorpay-verify", userId, 10);
   let body: Record<string, unknown>;
   try {
@@ -88,9 +91,15 @@ async function handle(req: NextRequest) {
         );
       }
     }
-    await client.users.updateUserMetadata(clerkUserId, {
-      privateMetadata: { razorpayPendingSubscriptionId: subscription.id },
-    });
+    // The durable checkout already retains this reference. A convenience-copy
+    // failure must not prevent saving the verified paid entitlement.
+    await client.users
+      .updateUserMetadata(clerkUserId, {
+        privateMetadata: { razorpayPendingSubscriptionId: subscription.id },
+      })
+      .catch(() =>
+        console.error("Pending subscription metadata needs reconciliation"),
+      );
     const result = await activateSubscription(
       subscription,
       userId,
@@ -105,12 +114,16 @@ async function handle(req: NextRequest) {
         },
         { status: 202 },
       );
-    await client.users.updateUserMetadata(clerkUserId, {
-      privateMetadata: {
-        razorpaySubscriptionId: subscription.id,
-        razorpayPendingSubscriptionId: null,
-      },
-    });
+    await client.users
+      .updateUserMetadata(clerkUserId, {
+        privateMetadata: {
+          razorpaySubscriptionId: subscription.id,
+          razorpayPendingSubscriptionId: null,
+        },
+      })
+      .catch(() =>
+        console.error("Activated subscription metadata needs reconciliation"),
+      );
     return NextResponse.json({ success: true, plan: "pro" });
   } catch (error) {
     const code =

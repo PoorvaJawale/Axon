@@ -1282,6 +1282,38 @@
       "registry": "https://registry.npmjs.org/@unrs/resolver-binding-win32-x64-msvc/-/resolver-binding-win32-x64-msvc-1.12.2.tgz"
     },
     {
+      "path": "node_modules/@vercel/cli-config",
+      "version": "0.4.0",
+      "declaredLicense": "Apache-2.0",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/@vercel/cli-config/-/cli-config-0.4.0.tgz"
+    },
+    {
+      "path": "node_modules/@vercel/cli-exec",
+      "version": "1.1.0",
+      "declaredLicense": "Apache-2.0",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/@vercel/cli-exec/-/cli-exec-1.1.0.tgz"
+    },
+    {
+      "path": "node_modules/@vercel/functions",
+      "version": "3.12.1",
+      "declaredLicense": "Apache-2.0",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/@vercel/functions/-/functions-3.12.1.tgz"
+    },
+    {
+      "path": "node_modules/@vercel/oidc",
+      "version": "5.0.1",
+      "declaredLicense": "Apache-2.0",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/@vercel/oidc/-/oidc-5.0.1.tgz"
+    },
+    {
       "path": "node_modules/acorn",
       "version": "8.19.0",
       "declaredLicense": "MIT",
@@ -1565,7 +1597,7 @@
       "path": "node_modules/cross-spawn",
       "version": "7.1.2",
       "declaredLicense": "MIT",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
     },
@@ -1938,6 +1970,14 @@
       "registry": "https://registry.npmjs.org/esutils/-/esutils-2.0.3.tgz"
     },
     {
+      "path": "node_modules/execa",
+      "version": "5.1.1",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/execa/-/execa-5.1.1.tgz"
+    },
+    {
       "path": "node_modules/fast-deep-equal",
       "version": "3.1.3",
       "declaredLicense": "MIT",
@@ -2106,6 +2146,14 @@
       "registry": "https://registry.npmjs.org/get-proto/-/get-proto-1.0.1.tgz"
     },
     {
+      "path": "node_modules/get-stream",
+      "version": "6.0.1",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/get-stream/-/get-stream-6.0.1.tgz"
+    },
+    {
       "path": "node_modules/get-symbol-description",
       "version": "1.1.0",
       "declaredLicense": "MIT",
@@ -2240,6 +2288,14 @@
       "development": true,
       "optional": false,
       "registry": "https://registry.npmjs.org/hermes-parser/-/hermes-parser-0.25.1.tgz"
+    },
+    {
+      "path": "node_modules/human-signals",
+      "version": "2.1.0",
+      "declaredLicense": "Apache-2.0",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/human-signals/-/human-signals-2.1.0.tgz"
     },
     {
       "path": "node_modules/ignore",
@@ -2442,6 +2498,14 @@
       "registry": "https://registry.npmjs.org/is-shared-array-buffer/-/is-shared-array-buffer-1.0.4.tgz"
     },
     {
+      "path": "node_modules/is-stream",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/is-stream/-/is-stream-2.0.1.tgz"
+    },
+    {
       "path": "node_modules/is-string",
       "version": "1.1.1",
       "declaredLicense": "MIT",
@@ -2501,7 +2565,7 @@
       "path": "node_modules/isexe",
       "version": "2.0.0",
       "declaredLicense": "ISC",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz"
     },
@@ -2778,6 +2842,14 @@
       "registry": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz"
     },
     {
+      "path": "node_modules/merge-stream",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/merge-stream/-/merge-stream-2.0.0.tgz"
+    },
+    {
       "path": "node_modules/merge2",
       "version": "1.4.1",
       "declaredLicense": "MIT",
@@ -2792,6 +2864,14 @@
       "development": true,
       "optional": false,
       "registry": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz"
+    },
+    {
+      "path": "node_modules/mimic-fn",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/mimic-fn/-/mimic-fn-2.1.0.tgz"
     },
     {
       "path": "node_modules/minimatch",
@@ -2874,6 +2954,14 @@
       "registry": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.3.1.tgz"
     },
     {
+      "path": "node_modules/npm-run-path",
+      "version": "4.0.1",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/npm-run-path/-/npm-run-path-4.0.1.tgz"
+    },
+    {
       "path": "node_modules/object-assign",
       "version": "4.1.1",
       "declaredLicense": "MIT",
@@ -2938,12 +3026,28 @@
       "registry": "https://registry.npmjs.org/object.values/-/object.values-1.2.1.tgz"
     },
     {
+      "path": "node_modules/onetime",
+      "version": "5.1.2",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/onetime/-/onetime-5.1.2.tgz"
+    },
+    {
       "path": "node_modules/optionator",
       "version": "0.9.4",
       "declaredLicense": "MIT",
       "development": true,
       "optional": false,
       "registry": "https://registry.npmjs.org/optionator/-/optionator-0.9.4.tgz"
+    },
+    {
+      "path": "node_modules/os-paths",
+      "version": "4.4.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/os-paths/-/os-paths-4.4.0.tgz"
     },
     {
       "path": "node_modules/own-keys",
@@ -2989,7 +3093,7 @@
       "path": "node_modules/path-key",
       "version": "3.1.1",
       "declaredLicense": "MIT",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz"
     },
@@ -3341,7 +3445,7 @@
       "path": "node_modules/shebang-command",
       "version": "2.0.0",
       "declaredLicense": "MIT",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz"
     },
@@ -3349,7 +3453,7 @@
       "path": "node_modules/shebang-regex",
       "version": "3.0.0",
       "declaredLicense": "MIT",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz"
     },
@@ -3384,6 +3488,14 @@
       "development": true,
       "optional": false,
       "registry": "https://registry.npmjs.org/side-channel-weakmap/-/side-channel-weakmap-1.0.2.tgz"
+    },
+    {
+      "path": "node_modules/signal-exit",
+      "version": "3.0.7",
+      "declaredLicense": "ISC",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/signal-exit/-/signal-exit-3.0.7.tgz"
     },
     {
       "path": "node_modules/source-map-js",
@@ -3488,6 +3600,14 @@
       "development": true,
       "optional": false,
       "registry": "https://registry.npmjs.org/strip-bom/-/strip-bom-3.0.0.tgz"
+    },
+    {
+      "path": "node_modules/strip-final-newline",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/strip-final-newline/-/strip-final-newline-2.0.0.tgz"
     },
     {
       "path": "node_modules/strip-json-comments",
@@ -3717,7 +3837,7 @@
       "path": "node_modules/which",
       "version": "2.0.2",
       "declaredLicense": "ISC",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/which/-/which-2.0.2.tgz"
     },
@@ -3762,6 +3882,22 @@
       "registry": "https://registry.npmjs.org/word-wrap/-/word-wrap-1.2.5.tgz"
     },
     {
+      "path": "node_modules/xdg-app-paths",
+      "version": "5.1.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/xdg-app-paths/-/xdg-app-paths-5.1.0.tgz"
+    },
+    {
+      "path": "node_modules/xdg-portable",
+      "version": "7.3.0",
+      "declaredLicense": "MIT",
+      "development": false,
+      "optional": false,
+      "registry": "https://registry.npmjs.org/xdg-portable/-/xdg-portable-7.3.0.tgz"
+    },
+    {
       "path": "node_modules/xtend",
       "version": "4.0.2",
       "declaredLicense": "MIT",
@@ -3789,7 +3925,7 @@
       "path": "node_modules/zod",
       "version": "4.6.7",
       "declaredLicense": "MIT",
-      "development": true,
+      "development": false,
       "optional": false,
       "registry": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz"
     },
