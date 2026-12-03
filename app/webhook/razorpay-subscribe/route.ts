@@ -7,7 +7,12 @@ import {
   ambiguousCheckout,
   clearTerminalCheckout,
 } from "@/lib/billing-state";
-import { assertSameOrigin, failure, HttpError } from "@/lib/security/http";
+import {
+  assertSameOrigin,
+  failure,
+  HttpError,
+  privateJson,
+} from "@/lib/security/http";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -27,13 +32,144 @@ export async function POST(request: Request) {
     return failure(error);
   }
 }
+/** Read-only plan acceptance; never creates or changes a subscription. */
+export async function GET() {
+  try {
+    const { userId: clerkUserId, sessionClaims } = await auth();
+    if (!clerkUserId)
+      return privateJson(
+        {
+          code: "UNAUTHORIZED",
+          error: "Sign in to check subscription pricing.",
+        },
+        401,
+      );
+    const { accountOwnerId: userId } = accountIdentityFromSession(
+      clerkUserId,
+      sessionClaims?.iss,
+    );
+    await limitRequest("payment-plan-check", userId, 3, 300);
+    await limitRequest(
+      "payment-plan-check-global",
+      "configured-provider",
+      20,
+      60,
+    );
+    const plan = await verifiedPricing();
+    return privateJson({
+      verified: true,
+      readOnly: true,
+      ...plan,
+      checkedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+async function verifiedPricing() {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const planId = process.env.RAZORPAY_PLAN_ID;
+  const mode = keyId?.startsWith("rzp_live_")
+    ? "live"
+    : keyId?.startsWith("rzp_test_")
+      ? "test"
+      : undefined;
+  if (
+    !keyId ||
+    !keySecret ||
+    !/^plan_[a-zA-Z0-9]+$/.test(planId || "") ||
+    !mode ||
+    (process.env.VERCEL_ENV === "production" && mode !== "live")
+  ) {
+    throw new HttpError(
+      503,
+      "PAYMENTS_UNAVAILABLE",
+      "Subscription pricing is not configured correctly.",
+    );
+  }
+  let plan: {
+    id?: string;
+    period?: string;
+    interval?: number;
+    item?: { currency?: string; amount?: number };
+  };
+  try {
+    const response = await fetch(
+      `https://api.razorpay.com/v1/plans/${encodeURIComponent(planId!)}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization:
+            "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"),
+        },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok || !response.body) {
+      await response.body?.cancel();
+      throw new Error("Provider lookup failed");
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 16_384) throw new Error("Provider response too large");
+        chunks.push(value);
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+    plan = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (!plan || typeof plan !== "object" || Array.isArray(plan))
+      throw new Error("Invalid plan response");
+  } catch {
+    throw new HttpError(
+      502,
+      "PLAN_UNAVAILABLE",
+      "Could not verify subscription pricing. No payment was started.",
+    );
+  }
+  if (
+    plan.id !== planId ||
+    plan.period !== "monthly" ||
+    plan.interval !== 1 ||
+    plan.item?.currency !== "INR" ||
+    plan.item?.amount !== PRO_MONTHLY_PRICE_INR * 100
+  ) {
+    throw new HttpError(
+      503,
+      "PLAN_MISMATCH",
+      "Pro checkout is being updated. Please try again later.",
+    );
+  }
+  return {
+    provider: "Razorpay",
+    mode,
+    period: "monthly",
+    interval: 1,
+    currency: "INR",
+    amountPaise: PRO_MONTHLY_PRICE_INR * 100,
+  };
+}
+
 async function subscribe() {
   const { userId: clerkUserId, sessionClaims } = await auth();
   if (!clerkUserId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { accountOwnerId: userId } = accountIdentityFromSession(clerkUserId, sessionClaims?.iss);
+  const { accountOwnerId: userId } = accountIdentityFromSession(
+    clerkUserId,
+    sessionClaims?.iss,
+  );
   await limitRequest("checkout", userId, 5);
   const usage = await accountUsage(userId);
   if (usage.plan !== "free" && usage.period_active)
@@ -53,45 +189,10 @@ async function subscribe() {
     );
   }
 
-  // Refuse an old Razorpay plan rather than charge a different advertised price.
+  // Checkout and the read-only acceptance route use the same strict plan gate.
+  await verifiedPricing();
   const authorization =
     "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-  try {
-    const planResponse = await fetch(
-      `https://api.razorpay.com/v1/plans/${encodeURIComponent(planId)}`,
-      {
-        headers: { Authorization: authorization },
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000),
-      },
-    );
-    if (!planResponse.ok) {
-      return NextResponse.json(
-        { error: "Could not verify subscription pricing" },
-        { status: 502 },
-      );
-    }
-    const plan = await planResponse.json();
-    if (
-      plan.period !== "monthly" ||
-      plan.interval !== 1 ||
-      plan.item?.currency !== "INR" ||
-      plan.item?.amount !== PRO_MONTHLY_PRICE_INR * 100
-    ) {
-      return NextResponse.json(
-        {
-          error: "Pro checkout is being updated. Please try again later.",
-          code: "PLAN_MISMATCH",
-        },
-        { status: 503 },
-      );
-    }
-  } catch {
-    return NextResponse.json(
-      { error: "Could not verify subscription pricing" },
-      { status: 502 },
-    );
-  }
 
   const client = await clerkClient();
   const user = await client.users.getUser(clerkUserId);

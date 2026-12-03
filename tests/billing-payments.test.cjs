@@ -42,7 +42,7 @@ function fixture(options = {}) {
   const database = {
     query: async (sql, values = []) => {
       if(sql.includes("checkout_operations") || sql.includes("axon_account_quota")) ownershipReads.push({sql,owner:values[0]});
-      if (sql.includes("take_rate_limit")) return [{ allowed: true }];
+      if (sql.includes("take_rate_limit")) return [{ allowed: !options.rateLimited }];
       if (sql.includes("axon_apply_billing")) {
         if (options.backendFailure) throw Error("Database unavailable");
         calls.push({
@@ -125,15 +125,13 @@ function fixture(options = {}) {
         status: options.backendFailure ? 401 : 200,
         json: async () => ({ success: true, ignored: !!options.ignored }),
       };
-    if (url.includes("/v1/plans/"))
-      return {
-        ok: true,
-        json: async () => ({
-          period: "monthly",
-          interval: 1,
-          item: { currency: "INR", amount: 79900 },
-        }),
-      };
+    if (url.includes("/v1/plans/")) {
+      if (options.planNetworkFailure) throw new TypeError("Provider secret body must not leak");
+      return new Response(options.planRaw ?? JSON.stringify({
+        id: "plan_current", period: "monthly", interval: 1,
+        item: { currency: "INR", amount: 79900 }, ...options.plan,
+      }), { status: options.planStatus || 200 });
+    }
     if (url.includes("/v1/invoices?"))
       return { ok: true, json: async () => ({ items: [] }) };
     if (url.endsWith("/v1/subscriptions"))
@@ -165,7 +163,7 @@ function fixture(options = {}) {
         env: {
           AXON_API_URL: "https://backend.example",
           AXON_SIGNUP_SECRET: "test_signup",
-          RAZORPAY_KEY_ID: "test_key",
+          RAZORPAY_KEY_ID: "rzp_test_fixture",
           RAZORPAY_KEY_SECRET: "test_secret",
           RAZORPAY_PLAN_ID: "plan_current",
           RAZORPAY_WEBHOOK_SECRET: "test_webhook",
@@ -180,7 +178,7 @@ function fixture(options = {}) {
         if (name === "next/server")
           return {
             NextResponse: {
-              json: (body, opts) => ({ body, status: opts?.status || 200 }),
+              json: (body, opts) => ({ body, status: opts?.status || 200, headers: opts?.headers || {} }),
             },
           };
         if (name === "@clerk/nextjs/server")
@@ -716,4 +714,63 @@ test("Clerk metadata-copy failures cannot block or misreport a saved paid entitl
   const billing=f.calls.filter(c=>c.type==="billing");assert.equal(billing.length,1);
   assert.equal(billing[0].body.period_start,f.subscription.current_start);
   assert.equal(billing[0].body.period_end,f.subscription.current_end);
+});
+
+
+test("signed-in plan check is read only, private, redacted and performs one provider GET", async () => {
+  const f = fixture({env:{RAZORPAY_KEY_ID:"rzp_live_fixture",VERCEL_ENV:"production"}});
+  const r = await f.load("app/webhook/razorpay-subscribe/route.ts").GET();
+  assert.equal(r.status,200);
+  assert.equal(r.headers["Cache-Control"],"private, no-store");
+  assert.equal(r.body.verified,true);
+  assert.equal(r.body.readOnly,true);
+  assert.equal(r.body.mode,"live");
+  assert.equal(r.body.amountPaise,79900);
+  assert.equal(r.body.currency,"INR");
+  assert.equal(r.body.period,"monthly");
+  assert.equal(r.body.interval,1);
+  assert(!JSON.stringify(r.body).includes("fixture"));
+  assert(!JSON.stringify(r.body).includes("secret"));
+  const network=f.calls.filter(c=>c.type==="fetch");
+  assert.equal(network.length,1);
+  assert.equal(network[0].method,"GET");
+  assert(network[0].url.endsWith("/v1/plans/plan_current"));
+  assert.equal(f.identities.length,0);
+  assert.equal(f.calls.filter(c=>c.type==="billing"||c.type==="metadata").length,0);
+});
+for(const [label,opts,status,code] of [
+  ["signed out",{signedOut:true},401,"UNAUTHORIZED"],
+  ["rate limited",{rateLimited:true},429,"RATE_LIMITED"],
+  ["Test key in production",{env:{VERCEL_ENV:"production"}},503,"PAYMENTS_UNAVAILABLE"],
+  ["missing config",{env:{RAZORPAY_KEY_SECRET:""}},503,"PAYMENTS_UNAVAILABLE"],
+  ["invalid mode",{env:{RAZORPAY_KEY_ID:"unknown"}},503,"PAYMENTS_UNAVAILABLE"],
+  ["wrong amount",{plan:{item:{currency:"INR",amount:299900}}},503,"PLAN_MISMATCH"],
+  ["wrong currency",{plan:{item:{currency:"USD",amount:79900}}},503,"PLAN_MISMATCH"],
+  ["wrong cadence",{plan:{interval:12}},503,"PLAN_MISMATCH"],
+  ["wrong plan identity",{plan:{id:"plan_wrong"}},503,"PLAN_MISMATCH"],
+  ["provider unavailable",{planStatus:503},502,"PLAN_UNAVAILABLE"],
+  ["transport failure",{planNetworkFailure:true},502,"PLAN_UNAVAILABLE"],
+  ["malformed body",{planRaw:"not-json"},502,"PLAN_UNAVAILABLE"],
+  ["oversized body",{planRaw:"x".repeat(17000)},502,"PLAN_UNAVAILABLE"],
+]) test("read-only plan check fails closed: "+label,async()=>{
+  const f=fixture(opts),r=await f.load("app/webhook/razorpay-subscribe/route.ts").GET();
+  assert.equal(r.status,status);assert.equal(r.body.code,code);
+  assert.equal(r.headers["Cache-Control"],"private, no-store");
+  assert(!JSON.stringify(r.body).includes("test_secret"));
+  assert(!f.calls.some(c=>c.type==="fetch"&&c.method!=="GET"));
+  assert(!f.calls.some(c=>c.type==="billing"||c.type==="metadata"));
+  if([401,429].includes(status)||code==="PAYMENTS_UNAVAILABLE")assert.equal(f.calls.length,0);
+});
+
+for (const [label, options] of [
+  ["wrong pricing", {plan:{item:{currency:"INR",amount:299900}}}],
+  ["provider outage", {planStatus:503}],
+  ["Test key on Production", {env:{VERCEL_ENV:"production"}}],
+]) test("checkout shares strict pricing gate before any subscription write: "+label, async()=>{
+  const f=fixture({...options,usageResponse:{plan:"free",period_active:false}});
+  const r=await f.load("app/webhook/razorpay-subscribe/route.ts").POST(new Request("https://axon.example/webhook/razorpay-subscribe",{method:"POST",headers:{origin:"https://axon.example"}}));
+  assert(r.status>=400);
+  assert(!f.calls.some(c=>c.type==="fetch"&&c.method!=="GET"));
+  assert(!f.calls.some(c=>c.type==="billing"||c.type==="metadata"));
+  assert.equal(f.identities.length,0);
 });
