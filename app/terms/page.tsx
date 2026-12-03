@@ -5,10 +5,10 @@ export default function Policy() {
     <PageFrame
       active="Policy"
       title="Terms of use"
-      description="The operating terms for Axon’s validation service."
+      description="The operating terms for Axonâ€™s validation service."
     >
       <div className="ap-policy">
-        <p>Updated 31 October 2026.</p>
+        <p>Updated 3 December 2026.</p>
         <section>
           <h2>About the service</h2>
           <p>
@@ -42,7 +42,7 @@ export default function Policy() {
           <h2>Plans and usage</h2>
           <p>
             Free includes 100 lifetime validations without a monthly refill. Pro
-            costs ₹799 per month for 5,000 validations per paid billing period
+            costs â‚¹799 per month for 5,000 validations per paid billing period
             across all account keys. Checkout displays the final payable amount.
             Enterprise capacity and additional commitments require a separate
             agreement. Existing paid plans are handled separately when their
@@ -65,11 +65,13 @@ export default function Policy() {
             Subscriptions renew monthly unless renewal is cancelled. Manage
             renewal in Billing; confirmed cancellation at cycle end preserves
             the paid period. See the cancellation and refund policy for payment
-            problems. Contact axonapi2026@gmail.com for support.
+            problems. Contact axonapi2026@gmail.com for support. Beta support is
+            provided on a best-effort basis, without a guaranteed response time
+            or service-availability commitment in the standard beta offer.
           </p>
         </section>
         <p>
-          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> ·{" "}
+          <a href="/privacy">Privacy</a> Â· <a href="/terms">Terms</a> Â·{" "}
           <a href="/refunds">Cancellation and refunds</a>
         </p>
       </div>
