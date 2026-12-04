@@ -11,7 +11,7 @@ const entries = [
   "app", "components", "lib", "public/brand/axon-emblem.webp",
   "backend/n8n", "backend/operations/health-alert.cjs", "backend/schema", "backend/migrations", "backend/deployment/grants.sql",
   "backend/staging/compose.yaml", "backend/staging/task-runners.json",
-  "backend/staging/README.md", "backend/workflows/manifest.json",
+  "backend/staging/README.md", "backend/workflows/README.md", "backend/workflows/manifest.json",
   "backend/workflows/validationproject.hardened.json",
   "backend/workflows/background-worker.hardened.json",
   "backend/workflows/validation-status.hardened.json", "examples", "tests",
@@ -97,3 +97,4 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = { prepareSourceRelease, copyChecked };
+

@@ -10,7 +10,7 @@ async function main() {
     throw Error("Use dispatch or status");
   const auth = spawnSync("git", ["credential", "fill"], {
     input:
-      "protocol=https\nhost=github.com\npath=PoorvaJawale/axon-frontend.git\n\n",
+      "protocol=https\nhost=github.com\npath=PoorvaJawale/Axon.git\n\n",
     encoding: "utf8",
     windowsHide: true,
     timeout: 20000,
@@ -33,7 +33,7 @@ async function main() {
       ? "workflows/service-health.yml/dispatches"
       : "workflows/service-health.yml/runs?event=workflow_dispatch&per_page=5";
   const response = await fetch(
-    "https://api.github.com/repos/PoorvaJawale/axon-frontend/actions/" + route,
+    "https://api.github.com/repos/PoorvaJawale/Axon/actions/" + route,
     {
       method: action === "dispatch" ? "POST" : "GET",
       headers: {
@@ -75,3 +75,4 @@ main().catch((e) => {
   console.error(e.message);
   process.exitCode = 1;
 });
+
