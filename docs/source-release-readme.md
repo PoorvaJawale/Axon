@@ -36,4 +36,3 @@ This package excludes private/operator deployment, backup and deletion tools and
 The package contains no node_modules, compiled distribution, container image, secret environment file, customer data or Git history. SOURCE_MANIFEST.json records exact file hashes; it is a review candidate, not publication approval or an authenticity signature. A build does not prove provider-backed login, model accuracy, payment readiness, licensing compliance of downstream binaries or an availability guarantee.
 
 See CONTRIBUTING.md and SECURITY.md. Review identity continuity before changing authentication instances. Complete deployment-specific signup/recovery, tenant separation, provider, TLS, payment, restore and incident acceptance before exposing a production service.
-
