@@ -366,3 +366,14 @@
 .dash-keys-page > .dash-panel { flex: none; }
 .dash-billing input[type="radio"] { min-height: 16px; height: 16px; }
 .dash-billing .dash-request-history h3 { font-size: 14px; }
+
+/* Long account pages scroll at the workspace edge, outside content padding. */
+.dash-main:has(.dash-billing, .dash-keys-page) {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #344c3f var(--background);
+}
+.dash-content:has(.dash-billing, .dash-keys-page) { height: auto; }
+.dash-billing, .dash-keys-page { height: auto; overflow: visible; }
+.dash-keys-page .dash-table-scroll { flex: none; }
