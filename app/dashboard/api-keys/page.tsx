@@ -325,8 +325,10 @@ export default function ApiKeysPage() {
           </div>
         )}
       </section>
-      <details className="dash-key-help">
-        <summary>Integration &amp; key security</summary>
+      <section
+        className="dash-settings-section dash-key-integration"
+        aria-label="Integration and key security"
+      >
         <div className="dash-key-guide">
           <section>
             <h2>Connect your agent</h2>
@@ -364,7 +366,7 @@ export default function ApiKeysPage() {
             keys before they expire after 90 days.
           </span>
         </div>
-      </details>
+      </section>
       {creating && (
         <DashboardDialog
           title="Create secret key"

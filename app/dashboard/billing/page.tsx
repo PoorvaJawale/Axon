@@ -365,22 +365,6 @@ export default function BillingPage() {
         <Status tone="neutral">
           {isPlanReady ? `${userPlan} plan` : "Checking plan…"}
         </Status>
-        <button
-          className="dash-button"
-          onClick={() => {
-            setIsCheckoutSuccess(false);
-            setPaymentNeedsReview(true);
-            setCheckoutError("");
-            setIsCheckoutOpen(true);
-          }}
-        >
-          Restore paid subscription
-        </button>
-        {userPlan === "Free" && (
-          <button className="dash-button" onClick={openCancellation}>
-            Manage subscription
-          </button>
-        )}
       </PageHeader>
       {activationState !== "idle" && (
         <section
@@ -419,15 +403,12 @@ export default function BillingPage() {
           )}
         </section>
       )}
-      <nav
-        className="dash-segments dash-billing-tabs"
-        aria-label="Billing views"
-      >
+      <nav className="dash-billing-tabs" aria-label="Billing views">
         {[
-          ["usage", "Usage"],
+          ["usage", "Overview"],
           ["plans", "Plans"],
-          ["history", "History"],
-          ["enterprise", "Enterprise"],
+          ["history", "Payments"],
+          ["enterprise", "Contact sales"],
         ].map(([value, label]) => (
           <button
             key={value}
@@ -561,9 +542,11 @@ export default function BillingPage() {
                     </button>
                   ) : (
                     <>
-                      <button className="dash-button" onClick={openSales}>
-                        Contact sales
-                      </button>
+                      {userPlan !== "Pro" && (
+                        <button className="dash-button" onClick={openSales}>
+                          Contact sales
+                        </button>
+                      )}
                       {userPlan === "Pro" && (
                         <button
                           className="dash-button dash-button-quiet"
@@ -577,6 +560,39 @@ export default function BillingPage() {
                 </div>
               </div>
             </section>
+            <section
+              className="dash-billing-recovery"
+              aria-labelledby="billing-recovery-heading"
+            >
+              <div>
+                <h2 id="billing-recovery-heading">
+                  Already paid but your plan is missing?
+                </h2>
+                <p>
+                  Restore a verified paid subscription without making another
+                  payment.
+                </p>
+              </div>
+              <div className="dash-actions">
+                <button
+                  className="dash-button"
+                  onClick={() => {
+                    setIsCheckoutSuccess(false);
+                    setPaymentNeedsReview(true);
+                    setCheckoutError("");
+                    setIsCheckoutOpen(true);
+                  }}
+                >
+                  Restore paid subscription
+                </button>
+                {userPlan === "Free" && (
+                  <button className="dash-button" onClick={openCancellation}>
+                    Manage subscription
+                  </button>
+                )}
+              </div>
+            </section>
+            <PrivacySettings />
           </div>
         )}
         {billingView === "plans" && (
@@ -615,7 +631,7 @@ export default function BillingPage() {
                         ],
                         ["Validation history", "Included", "Included + search"],
                         ["Alert review", "Included", "Included"],
-                        ["Support", "Community", "Priority SLA"],
+                        ["Support", "Best effort", "Best effort"],
                       ].map(([feature, free, pro]) => (
                         <tr key={feature}>
                           <td>{feature}</td>
@@ -1032,7 +1048,7 @@ export default function BillingPage() {
           title={
             cancelResult || subscription?.cancellationScheduled
               ? "Renewal cancelled"
-              : "Cancel subscription"
+              : "Manage subscription"
           }
           busy={isCancelling}
           onClose={() => setIsCancelOpen(false)}
@@ -1164,7 +1180,6 @@ export default function BillingPage() {
           )}
         </DashboardDialog>
       )}
-      <PrivacySettings />
     </div>
   );
 }
