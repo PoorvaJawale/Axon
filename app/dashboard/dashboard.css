@@ -281,3 +281,88 @@
 
 .dash-activation-status { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 0; border-bottom: 1px solid var(--dash-border, #ffffff14); }
 .dash-activation-status p { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.6; color: var(--dash-muted, #a1aaa6); overflow-wrap: anywhere; }
+
+/* Account setup is visible and task-oriented; each action maps to a real route. */
+.dash-settings-section { border-top: 1px solid var(--border); padding: 26px 0 8px; min-width: 0; flex: none; }
+.dash-settings-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 20px; }
+.dash-settings-heading h2, .dash-billing-recovery h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.dash-settings-heading p { margin: 8px 0 0; max-width: 70ch; font-size: 14px; line-height: 1.7; color: var(--dash-muted); }
+.dash-settings-heading > span { white-space: nowrap; padding-top: 3px; }
+.dash-settings-section h3 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+.dash-settings-section p { line-height: 1.65; }
+.dash-settings-state { margin: 0 0 20px; padding: 14px 16px; border-left: 2px solid var(--border); font-size: 14px; color: var(--dash-muted); }
+.dash-settings-list { list-style: none; margin: 0 0 22px; padding: 0; }
+.dash-settings-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.dash-destination-address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.dash-destination-address code { overflow-wrap: anywhere; font-size: 13px; }
+.dash-destination-form { max-width: 830px; }
+.dash-destination-form > label { font-size: 14px; font-weight: 550; }
+.dash-field-hint { font-size: 13px; color: var(--dash-muted); margin: 8px 0 12px; line-height: 1.65; }
+.dash-input-action { display: flex; align-items: start; gap: 10px; }
+.dash-input-action > .dash-input { flex: 1; min-width: 0; margin: 0; min-height: 42px; }
+.dash-input-action > button { flex-shrink: 0; min-height: 42px; }
+.dash-verification-step { margin: 20px 0 0; padding: 20px; border: 1px solid var(--border); background: var(--card); max-width: 830px; }
+.dash-verification-step p { font-size: 13px; color: var(--dash-muted); margin: 8px 0 12px; }
+.dash-verification-step .dash-code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.dash-settings-feedback { font-size: 13px; padding: 12px 14px; background: var(--secondary); border-radius: 6px; margin: 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dash-settings-feedback p { margin: 0; }
+.dash-privacy-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 36px; }
+.dash-request-options { border: 0; padding: 0; margin: 0 0 18px; display: grid; gap: 10px; }
+.dash-request-options legend { padding: 0 0 12px; font-size: 14px; font-weight: 550; }
+.dash-request-choice { display: flex; align-items: start; gap: 12px; cursor: pointer; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; }
+.dash-request-choice:has(:checked) { border-color: #37e39b77; background: #37e39b08; }
+.dash-request-choice input, .dash-request-confirm input { accent-color: var(--primary); width: 16px; height: 16px; margin: 3px 0 0; flex-shrink: 0; }
+.dash-request-choice strong { display: block; font-size: 14px; font-weight: 550; }
+.dash-request-choice span span { display: block; color: var(--dash-muted); font-size: 13px; line-height: 1.6; margin-top: 4px; }
+.dash-request-confirm { display: flex; align-items: start; gap: 10px; font-size: 13px; line-height: 1.6; margin: 16px 0; }
+.dash-request-history { min-width: 0; padding-left: 30px; border-left: 1px solid var(--border); }
+.dash-request-history > p { font-size: 13px; }
+.dash-request-history .dash-settings-list li { align-items: start; flex-wrap: wrap; }
+.dash-request-history strong { font-weight: 550; }
+.dash-request-date { display: block; font-size: 12px; color: var(--dash-muted); margin-top: 5px; }
+.dash-key-integration .dash-key-guide { padding: 0; gap: 36px; }
+.dash-key-integration .dash-key-guide h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+.dash-key-integration .dash-key-guide :is(p,li) { font-size: 14px; line-height: 1.75; color: var(--dash-muted); }
+.dash-key-integration .dash-key-guide ul { padding-left: 18px; margin: 0; }
+.dash-key-integration .dash-key-guide li + li { margin-top: 8px; }
+.dash-key-integration .dash-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dash-billing { gap: 22px; padding-bottom: 24px; }
+.dash-billing .dash-billing-tabs { display: flex; align-self: stretch; flex-wrap: wrap; gap: 24px; border-bottom: 1px solid var(--border); }
+.dash-billing-tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--dash-muted); padding: 8px 0 14px; font: 550 14px/1.4 var(--font-geist-sans),sans-serif; cursor: pointer; min-height: 44px; }
+.dash-billing-tabs button:hover { color: var(--foreground); }
+.dash-billing-tabs button[aria-pressed="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.dash-billing .dash-billing-view { flex: none; overflow: visible; }
+.dash-billing .dash-billing-overview { gap: 26px; }
+.dash-billing .dash-billing-usage { grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr); }
+.dash-billing .dash-billing-meter, .dash-billing .dash-billing-current { padding: 26px; }
+.dash-billing .dash-billing-current h2 { font-size: 18px; }
+.dash-billing .dash-billing-current p { font-size: 14px; line-height: 1.75; margin: 12px 0 20px; max-width: 36ch; }
+.dash-billing .dash-billing-current > strong { font-size: 22px; font-weight: 550; letter-spacing: -.025em; }
+.dash-billing .dash-usage-value { margin: 26px 0 20px; gap: 12px; }
+.dash-billing .dash-usage-value strong { font-size: 36px; }
+.dash-billing .dash-usage-value span { font-size: 14px; }
+.dash-billing-recovery { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 0 6px; }
+.dash-billing-recovery h2 { font-size: 14px; }
+.dash-billing-recovery p { margin: 6px 0 0; font-size: 13px; color: var(--dash-muted); line-height: 1.65; }
+.dash-billing-recovery .dash-actions { justify-content: end; }
+.dash-billing .dash-settings-section { padding-top: 26px; }
+@media(max-width: 1000px) {
+  .dash-privacy-layout { grid-template-columns: 1fr; gap: 26px; }
+  .dash-request-history { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .dash-billing .dash-billing-usage { grid-template-columns: 1fr; }
+  .dash-billing .dash-billing-current { border-left: 0; border-top: 1px solid var(--border); }
+  .dash-billing-recovery { align-items: start; flex-direction: column; gap: 14px; }
+}
+@media(max-width: 600px) {
+  .dash-settings-heading { flex-direction: column; gap: 8px; }
+  .dash-input-action { flex-direction: column; align-items: stretch; }
+  .dash-billing .dash-billing-tabs { gap: 20px; }
+  .dash-billing .dash-billing-meter, .dash-billing .dash-billing-current { padding: 20px; }
+  .dash-key-integration .dash-key-guide { grid-template-columns: 1fr; gap: 26px; }
+  .dash-settings-section { padding-top: 22px; }
+  .dash-verification-step { padding: 16px; }
+}
+/* Preserve key-table space when the visible setup guide makes the page longer. */
+.dash-keys-page > .dash-panel { flex: none; }
+.dash-billing input[type="radio"] { min-height: 16px; height: 16px; }
+.dash-billing .dash-request-history h3 { font-size: 14px; }

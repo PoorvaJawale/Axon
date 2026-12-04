@@ -2,210 +2,430 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { dashboardFetcher } from "@/lib/dashboard";
-import { CopyButton } from "@/components/dashboard/ui";
+import { CopyButton, Status } from "@/components/dashboard/ui";
+
+type Destination = { url: string; verified_at: string | null };
+type DataRequest = {
+  id: string;
+  kind: "export" | "delete";
+  state: string;
+  created_at: string;
+};
+type Notice = { text: string; error: boolean } | null;
+
 export function CallbackSettings() {
-  const { data, error, mutate } = useSWR(
-    "/webhook/callbacks",
-    dashboardFetcher,
-  );
+  const { data, error, isLoading, mutate } = useSWR<{
+    destinations: Destination[];
+  }>("/webhook/callbacks", dashboardFetcher);
   const [url, setUrl] = useState("");
   const [challenge, setChallenge] = useState("");
   const [secret, setSecret] = useState("");
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
-  async function act(action: string, target = url) {
+  async function act(action: "register" | "verify" | "delete", target = url) {
+    if (busy) return;
     setBusy(true);
-    setMessage("");
+    setNotice(null);
     try {
-      const r = await fetch("/webhook/callbacks", {
+      const response = await fetch("/webhook/callbacks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, url: target, challenge }),
       });
-      const b = await r.json();
-      if (!r.ok) throw Error(b.error || "Could not save destination");
-      if (b.challenge) {
-        setChallenge(b.challenge);
-        setSecret("");
-        setMessage(b.instructions);
-      }
-      if (b.signingSecret) {
-        setSecret(b.signingSecret);
-        setChallenge("");
-        setMessage(
-          "Destination verified. Save this signing secret; it is shown once.",
+      const body = await response.json();
+      if (!response.ok)
+        throw Error(
+          body.message ||
+            body.error ||
+            "Could not update destination. Try again.",
         );
+      if (body.challenge) {
+        setChallenge(body.challenge);
+        setSecret("");
       }
-      await mutate();
-    } catch (e) {
-      setMessage(
-        e instanceof Error ? e.message : "Could not update destination.",
-      );
+      if (body.signingSecret) {
+        setSecret(body.signingSecret);
+        setChallenge("");
+      }
+      if (action === "delete") {
+        if (target === url) {
+          setChallenge("");
+          setSecret("");
+        }
+        setNotice({
+          text: "Destination removed. Axon can no longer dispatch to it.",
+          error: false,
+        });
+      } else if (body.signingSecret) {
+        setNotice({
+          text: "Destination verified. Save the signing secret below; it is shown once.",
+          error: false,
+        });
+      }
+      void mutate();
+    } catch (error) {
+      setNotice({
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not update destination.",
+        error: true,
+      });
     } finally {
       setBusy(false);
     }
   }
   return (
-    <details className="dash-panel dash-summary dash-account-settings">
-      <summary>Verified dispatch destinations</summary>
-      <p>
-        Optional. Validate-only requests do not need a destination. Use a public
-        HTTPS endpoint and verify ownership before Axon can deliver approved
-        actions.
-      </p>
-      {error && (
-        <p role="alert">
-          Destinations unavailable.{" "}
+    <section
+      className="dash-settings-section"
+      aria-labelledby="destinations-heading"
+    >
+      <header className="dash-settings-heading">
+        <div>
+          <h2 id="destinations-heading">Dispatch destinations</h2>
+          <p>
+            Only needed when your agent asks Axon to dispatch an approved
+            action. Validate-only requests do not need a destination.
+          </p>
+        </div>
+        <span className="dash-muted dash-small">Optional setup</span>
+      </header>
+      {isLoading ? (
+        <p className="dash-settings-state" role="status">
+          Loading destinations…
+        </p>
+      ) : error ? (
+        <div className="dash-settings-feedback" role="alert">
+          <p>Could not load destinations.</p>
           <button className="dash-button" onClick={() => void mutate()}>
             Try again
           </button>
-        </p>
-      )}
-      <ul>
-        {data?.destinations?.map(
-          (d: { url: string; verified_at: string | null }) => (
-            <li key={d.url} className="dash-actions">
-              <code className="dash-truncate">{d.url}</code>
-              <span>{d.verified_at ? "Verified" : "Pending verification"}</span>
+        </div>
+      ) : data?.destinations?.length ? (
+        <ul className="dash-settings-list" aria-label="Registered destinations">
+          {data.destinations.map((destination) => (
+            <li key={destination.url}>
+              <div className="dash-destination-address">
+                <code>{destination.url}</code>
+                <Status tone={destination.verified_at ? "green" : "amber"}>
+                  {destination.verified_at ? "Verified" : "Not verified"}
+                </Status>
+              </div>
               <button
-                className="dash-button"
+                className="dash-button dash-button-quiet"
                 disabled={busy}
-                onClick={() => void act("delete", d.url)}
+                aria-label={`Remove ${destination.url}`}
+                onClick={() => void act("delete", destination.url)}
               >
                 Remove
               </button>
             </li>
-          ),
-        )}
-      </ul>
+          ))}
+        </ul>
+      ) : (
+        <p className="dash-settings-state">
+          No destinations registered. You can still validate requests.
+        </p>
+      )}
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
+        className="dash-destination-form"
+        onSubmit={(event) => {
+          event.preventDefault();
           void act("register");
         }}
       >
-        <label htmlFor="callback-url">HTTPS destination</label>
-        <input
-          className="dash-input"
-          id="callback-url"
-          type="url"
-          required
-          maxLength={2048}
-          value={url}
-          onChange={(e) => {
-            setUrl(e.target.value);
-            setChallenge("");
-            setSecret("");
-          }}
-          placeholder="https://your-app.com/axon"
-        />
-        <button className="dash-button" disabled={busy}>
-          Register destination
-        </button>
+        <label htmlFor="callback-url">Public HTTPS endpoint</label>
+        <p id="callback-url-hint" className="dash-field-hint">
+          Use an endpoint you own. Registration is followed by an ownership
+          check.
+        </p>
+        <div className="dash-input-action">
+          <input
+            className="dash-input"
+            id="callback-url"
+            type="url"
+            required
+            maxLength={2048}
+            aria-describedby="callback-url-hint"
+            value={url}
+            disabled={busy}
+            onChange={(event) => {
+              setUrl(event.target.value);
+              setChallenge("");
+              setSecret("");
+              setNotice(null);
+            }}
+            placeholder="https://your-app.com/axon"
+          />
+          <button
+            className="dash-button"
+            disabled={
+              busy || isLoading || !!error || !url.trim() || !!challenge
+            }
+          >
+            {busy ? "Working…" : "Register endpoint"}
+          </button>
+        </div>
       </form>
       {challenge && (
-        <>
+        <div className="dash-verification-step">
+          <h3>Verify ownership</h3>
           <p>
-            Your endpoint must return this challenge in JSON when Axon sends a
-            verification POST:
+            Configure your endpoint to return this JSON when Axon sends a
+            verification POST. Complete the check within 15 minutes.
           </p>
-          <pre className="dash-code">{JSON.stringify({ challenge })}</pre>
-          <button
-            className="dash-button dash-button-primary"
-            disabled={busy}
-            onClick={() => void act("verify")}
-          >
-            Verify destination
-          </button>
-        </>
+          <pre className="dash-code">
+            {JSON.stringify({ challenge }, null, 2)}
+          </pre>
+          <div className="dash-actions">
+            <button
+              className="dash-button dash-button-primary"
+              disabled={busy}
+              onClick={() => void act("verify")}
+            >
+              {busy ? "Verifying…" : "Verify endpoint"}
+            </button>
+            <button
+              className="dash-button dash-button-quiet"
+              disabled={busy}
+              onClick={() => {
+                setChallenge("");
+                setNotice(null);
+              }}
+            >
+              Restart verification
+            </button>
+          </div>
+        </div>
       )}
-      {message && <p role="status">{message}</p>}
+      {notice && (
+        <p
+          className={`dash-settings-feedback ${notice.error ? "dash-field-error" : ""}`}
+          role={notice.error ? "alert" : "status"}
+        >
+          {notice.text}
+        </p>
+      )}
       {secret && (
-        <>
+        <div className="dash-verification-step">
+          <h3>Save your signing secret</h3>
+          <p>
+            Keep it on your server to verify dispatch signatures. It will not be
+            shown again.
+          </p>
           <pre className="dash-code dash-secret">{secret}</pre>
-          <CopyButton text={secret} label="Copy signing secret" />
-          <button className="dash-button" onClick={() => setSecret("")}>
-            I saved it
-          </button>
-        </>
+          <div className="dash-actions">
+            <CopyButton text={secret} label="Copy signing secret" />
+            <button className="dash-button" onClick={() => setSecret("")}>
+              I saved it
+            </button>
+          </div>
+        </div>
       )}
-    </details>
+    </section>
   );
 }
+
+const requestLabels = { export: "Account export", delete: "Account deletion" };
+const stateLabels: Record<string, string> = {
+  pending: "Awaiting support review",
+  processing: "In progress",
+  completed: "Completed",
+  rejected: "Not approved",
+  cancelled: "Cancelled",
+};
+
 export function PrivacySettings() {
-  const { data, mutate } = useSWR("/webhook/privacy", dashboardFetcher);
-  const [kind, setKind] = useState("export");
+  const { data, error, isLoading, mutate } = useSWR<{
+    requests: DataRequest[];
+  }>("/webhook/privacy", dashboardFetcher);
+  const [kind, setKind] = useState<"export" | "delete">("export");
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice>(null);
+  const pending = data?.requests?.some(
+    (request) =>
+      request.kind === kind &&
+      ["pending", "processing"].includes(request.state),
+  );
   return (
-    <details className="dash-panel dash-summary dash-account-settings">
-      <summary>Account data requests</summary>
-      <p>
-        Request an export or account deletion for support review. Cancel
-        subscription renewal separately in Billing. This form records a request;
-        it does not immediately delete data.
-      </p>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          try {
-            const r = await fetch("/webhook/privacy", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind, confirmed }),
-            });
-            const b = await r.json();
-            if (!r.ok) throw Error(b.error || "Request unavailable");
-            setMessage(b.message);
-            setConfirmed(false);
-            await mutate();
-          } catch (e) {
-            setMessage(
-              e instanceof Error ? e.message : "Could not save your request.",
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <label htmlFor="privacy-kind">Request type</label>
-        <select
-          className="dash-input"
-          id="privacy-kind"
-          value={kind}
-          onChange={(e) => {
-            setKind(e.target.value);
-            setConfirmed(false);
+    <section
+      className="dash-settings-section"
+      aria-labelledby="account-data-heading"
+    >
+      <header className="dash-settings-heading">
+        <div>
+          <h2 id="account-data-heading">Your account data</h2>
+          <p>
+            Ask support for an export or account deletion. Requests are reviewed
+            before anything is exported or deleted.
+          </p>
+        </div>
+      </header>
+      <div className="dash-privacy-layout">
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (!confirmed || busy || pending || isLoading || error) return;
+            setBusy(true);
+            setNotice(null);
+            try {
+              const response = await fetch("/webhook/privacy", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kind, confirmed }),
+              });
+              const body = await response.json();
+              if (!response.ok)
+                throw Error(
+                  body.message ||
+                    body.error ||
+                    "Could not save your request. Try again.",
+                );
+              setNotice({
+                text: body.message || "Request recorded for support review.",
+                error: false,
+              });
+              setConfirmed(false);
+              await mutate();
+            } catch (error) {
+              setNotice({
+                text:
+                  error instanceof Error
+                    ? error.message
+                    : "Could not save your request.",
+                error: true,
+              });
+            } finally {
+              setBusy(false);
+            }
           }}
         >
-          <option value="export">Export my account data</option>
-          <option value="delete">Delete my account</option>
-        </select>
-        <label className="dash-actions">
-          <input
-            type="checkbox"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-            required
-          />
-          I confirm this request for my account.
-        </label>
-        <button className="dash-button" disabled={!confirmed || busy}>
-          {busy ? "Saving request…" : "Submit data request"}
-        </button>
-      </form>
-      {message && <p role="status">{message}</p>}
-      <ul>
-        {data?.requests?.map(
-          (r: { id: string; kind: string; state: string }) => (
-            <li key={r.id}>
-              {r.kind}: {r.state}
-            </li>
-          ),
-        )}
-      </ul>
-    </details>
+          <fieldset
+            className="dash-request-options"
+            disabled={busy || isLoading || !!error}
+          >
+            <legend>What would you like to request?</legend>
+            {(["export", "delete"] as const).map((value) => (
+              <label key={value} className="dash-request-choice">
+                <input
+                  type="radio"
+                  name="privacy-kind"
+                  value={value}
+                  checked={kind === value}
+                  onChange={() => {
+                    setKind(value);
+                    setConfirmed(false);
+                    setNotice(null);
+                  }}
+                />
+                <span>
+                  <strong>
+                    {value === "export"
+                      ? "Export my data"
+                      : "Delete my account"}
+                  </strong>
+                  <span>
+                    {value === "export"
+                      ? "Request a copy of your account data."
+                      : "Request removal of your account and its data."}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {pending ? (
+            <p className="dash-settings-feedback" role="status">
+              This request is already awaiting support. You do not need to
+              submit it again.
+            </p>
+          ) : (
+            <>
+              <label className="dash-request-confirm">
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                  required
+                  disabled={busy || isLoading || !!error}
+                />
+                <span>
+                  {kind === "export"
+                    ? "I confirm I want an export of my account data."
+                    : "I confirm I want to request deletion of my account."}
+                </span>
+              </label>
+              <button
+                className="dash-button"
+                disabled={!confirmed || busy || isLoading || !!error}
+              >
+                {busy
+                  ? "Saving request…"
+                  : kind === "export"
+                    ? "Request export"
+                    : "Request deletion"}
+              </button>
+            </>
+          )}
+          <p className="dash-field-hint">
+            This does not cancel subscription renewal. Manage renewal separately
+            in Billing.
+          </p>
+          {notice && (
+            <p
+              className={`dash-settings-feedback ${notice.error ? "dash-field-error" : ""}`}
+              role={notice.error ? "alert" : "status"}
+            >
+              {notice.text}
+            </p>
+          )}
+        </form>
+        <div className="dash-request-history">
+          <h3>Request history</h3>
+          {isLoading ? (
+            <p role="status" className="dash-muted">
+              Loading requests…
+            </p>
+          ) : error ? (
+            <div role="alert">
+              <p>
+                Could not load requests. Try again before submitting a new one.
+              </p>
+              <button className="dash-button" onClick={() => void mutate()}>
+                Try again
+              </button>
+            </div>
+          ) : data?.requests?.length ? (
+            <ul className="dash-settings-list">
+              {data.requests.map((request) => (
+                <li key={request.id}>
+                  <div>
+                    <strong>
+                      {requestLabels[request.kind] || "Data request"}
+                    </strong>
+                    <span className="dash-request-date">
+                      {request.created_at &&
+                      !Number.isNaN(Date.parse(request.created_at))
+                        ? new Date(request.created_at).toLocaleDateString(
+                            undefined,
+                            { day: "numeric", month: "short", year: "numeric" },
+                          )
+                        : "Date unavailable"}
+                    </span>
+                  </div>
+                  <Status
+                    tone={request.state === "completed" ? "green" : "neutral"}
+                  >
+                    {stateLabels[request.state] || "Under review"}
+                  </Status>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dash-muted">No data requests yet.</p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
