@@ -2371,11 +2371,11 @@
     },
     {
       "path": "node_modules/is-bun-module/node_modules/semver",
-      "version": "7.8.2",
+      "version": "7.8.6",
       "declaredLicense": "ISC",
       "development": true,
       "optional": false,
-      "registry": "https://registry.npmjs.org/semver/-/semver-7.8.2.tgz"
+      "registry": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
     },
     {
       "path": "node_modules/is-callable",
@@ -3387,11 +3387,11 @@
     },
     {
       "path": "node_modules/semver",
-      "version": "6.3.1",
+      "version": "6.3.2",
       "declaredLicense": "ISC",
       "development": true,
       "optional": false,
-      "registry": "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz"
+      "registry": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz"
     },
     {
       "path": "node_modules/server-only",
@@ -3435,11 +3435,11 @@
     },
     {
       "path": "node_modules/sharp/node_modules/semver",
-      "version": "7.8.5",
+      "version": "7.8.6",
       "declaredLicense": "ISC",
       "development": false,
       "optional": true,
-      "registry": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz"
+      "registry": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
     },
     {
       "path": "node_modules/shebang-command",
