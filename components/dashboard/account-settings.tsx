@@ -231,6 +231,7 @@ const stateLabels: Record<string, string> = {
   pending: "Awaiting support review",
   processing: "In progress",
   completed: "Completed",
+  failed: "Could not complete",
   rejected: "Not approved",
   cancelled: "Cancelled",
 };
@@ -414,10 +415,22 @@ export function PrivacySettings() {
                     </span>
                   </div>
                   <Status
-                    tone={request.state === "completed" ? "green" : "neutral"}
+                    tone={
+                      request.state === "completed"
+                        ? "green"
+                        : request.state === "failed"
+                          ? "red"
+                          : "neutral"
+                    }
                   >
-                    {stateLabels[request.state] || "Under review"}
+                    {stateLabels[request.state] || "Status unavailable"}
                   </Status>
+                  {request.state === "failed" && (
+                    <p className="dash-field-hint">
+                      Support could not complete this request. Contact support
+                      before submitting another request.
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
