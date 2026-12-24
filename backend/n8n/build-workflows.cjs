@@ -234,7 +234,7 @@ model.parameters = {
   nodeCredentialType: "openAiApi",
   sendBody: true,
   specifyBody: "json",
-  jsonBody: `={{ {model:"gpt-4o-mini",store:false,max_completion_tokens:300,temperature:0,response_format:{type:"json_object"},messages:[{role:"system",content:${JSON.stringify(judgeInstructions)}},{role:"user",content:JSON.stringify({action_type:$node["Attach Context"].json.body.action_type,content:$node["Attach Context"].json.body.content})}]} }}`,
+  jsonBody: `={{ {model:"gpt-6-luna",reasoning_effort:"none",store:false,max_completion_tokens:300,response_format:{type:"json_object"},messages:[{role:"system",content:${JSON.stringify(judgeInstructions)}},{role:"user",content:JSON.stringify({action_type:$node["Attach Context"].json.body.action_type,content:$node["Attach Context"].json.body.content})}]} }}`,
   options: { timeout: 15000 },
 };
 model.onError = "continueRegularOutput";

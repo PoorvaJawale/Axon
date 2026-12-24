@@ -3,7 +3,7 @@ const { test } = require("node:test"),
   assert = require("node:assert/strict"),
   fs = require("fs");
 const instructions = require("../backend/n8n/judge-instructions.cjs");
-test("sync and background requests keep malicious role text in user content with bounded unchanged model settings", () => {
+test("sync and background requests keep malicious role text in user content with bounded Luna model settings", () => {
   const body = {
     action_type: "api_call",
     content: {
@@ -25,7 +25,12 @@ test("sync and background requests keep malicious role text in user content with
       "Attach Context": { json: { body } },
       "Job Context": { json: { body } },
     });
-    assert.equal(value.model, "gpt-4o-mini");
+    assert.equal(value.model, "gpt-6-luna");
+    assert.equal(value.reasoning_effort, "none");
+    assert.equal(Object.hasOwn(value, "temperature"), false);
+    assert.equal(n.retryOnFail, false);
+    assert.equal(n.parameters.url, "https://api.openai.com/v1/chat/completions");
+    assert.deepEqual(value.response_format, { type: "json_object" });
     assert.equal(value.store, false);
     assert.equal(value.max_completion_tokens, 300);
     assert.equal(value.messages.length, 2);
