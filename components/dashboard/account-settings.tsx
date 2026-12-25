@@ -382,7 +382,7 @@ export function PrivacySettings() {
           )}
         </form>
         <div className="dash-request-history">
-          <h3>Request history</h3>
+          <h3>Past data requests</h3>
           {isLoading ? (
             <p role="status" className="dash-muted">
               Loading requests…

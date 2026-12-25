@@ -102,6 +102,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
             ["/dashboard/api-keys", "API keys"],
             ["/dashboard/billing", "Billing"],
             ["/dashboard/docs", "Docs"],
+            ["/dashboard/settings", "Settings"],
           ].map(([href, label]) => (
             <Link
               key={href}

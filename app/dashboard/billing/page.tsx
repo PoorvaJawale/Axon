@@ -1,6 +1,5 @@
 "use client";
 
-import { PrivacySettings } from "@/components/dashboard/account-settings";
 import React, { useRef, useState } from "react";
 import { verifySubscriptionActivation } from "@/lib/billing-activation";
 import useSWR from "swr";
@@ -76,8 +75,6 @@ export default function BillingPage() {
   const checkoutCompleted = useRef(false);
 
   const [isCancelOpen, setIsCancelOpen] = useState(false);
-  const [cancelLookupId, setCancelLookupId] = useState("");
-  const [cancelInputId, setCancelInputId] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [cancelResult, setCancelResult] = useState<{
@@ -91,7 +88,7 @@ export default function BillingPage() {
     mutate: mutateSubscription,
   } = useSWR(
     isCancelOpen
-      ? `/webhook/subscription${cancelLookupId ? `?subscriptionId=${encodeURIComponent(cancelLookupId)}` : ""}`
+      ? "/webhook/subscription"
       : null,
     async (url: string) => {
       const response = await fetch(url);
@@ -592,7 +589,6 @@ export default function BillingPage() {
                 )}
               </div>
             </section>
-            <PrivacySettings />
           </div>
         )}
         {billingView === "plans" && (
@@ -997,25 +993,12 @@ export default function BillingPage() {
                   : "Renews monthly. Review the final amount in Razorpay before confirming payment."}
               </p>
               {paymentNeedsReview && (
-                <>
-                  <label htmlFor="restore-subscription">
-                    Subscription ID (optional if already saved)
-                  </label>
-                  <input
-                    className="dash-input"
-                    id="restore-subscription"
-                    value={recoverySubscriptionId}
-                    onChange={(event) =>
-                      setRecoverySubscriptionId(event.target.value)
-                    }
-                    placeholder="sub_…"
-                    autoComplete="off"
-                  />
-                  <p>
-                    For an earlier payment, use its subscription ID from
-                    Razorpay.
-                  </p>
-                </>
+                <details className="dash-key-help">
+                  <summary>Need help finding an earlier payment?</summary>
+                  <p>If your payment is not linked to this account, support may ask for the subscription ID from Razorpay.</p>
+                  <label htmlFor="restore-subscription">Subscription ID</label>
+                  <input className="dash-input" id="restore-subscription" value={recoverySubscriptionId} onChange={(event) => setRecoverySubscriptionId(event.target.value)} placeholder="sub_…" autoComplete="off" />
+                </details>
               )}
               {checkoutError && (
                 <div className="dash-field-error" role="alert">
@@ -1137,47 +1120,10 @@ export default function BillingPage() {
             </>
           ) : (
             <p>
-              No saved subscription was found. Enter its Razorpay subscription
-              ID below to load it.
+              No subscription is linked to this account. Contact support if you need help locating a payment.
             </p>
           )}
-          {!cancelResult && !subscriptionLoading && (
-            <details className="dash-key-help">
-              <summary>Manage another subscription</summary>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  setCancelError("");
-                  setCancelLookupId(cancelInputId.trim());
-                }}
-              >
-                <label
-                  htmlFor="cancel-subscription-id"
-                  style={{ marginTop: 20 }}
-                >
-                  Load a different subscription
-                </label>
-                <input
-                  className="dash-input"
-                  id="cancel-subscription-id"
-                  value={cancelInputId}
-                  onChange={(event) => setCancelInputId(event.target.value)}
-                  placeholder="sub_…"
-                  required
-                  pattern="sub_[a-zA-Z0-9]+"
-                  disabled={isCancelling}
-                />
-                <div className="dash-actions">
-                  <button
-                    className="dash-button"
-                    disabled={isCancelling || !cancelInputId.trim()}
-                  >
-                    Load subscription
-                  </button>
-                </div>
-              </form>
-            </details>
-          )}
+
         </DashboardDialog>
       )}
     </div>
