@@ -379,8 +379,8 @@
 .dash-keys-page .dash-table-scroll { flex: none; }
 
 /* Keep long pages scrollable without an inset scrollbar. */
-.dash-main:has(.dash-billing, .dash-keys-page, .dashboard-docs, .dash-settings-page) { overflow-y: auto; scrollbar-width: none; }
-.dash-main:has(.dash-billing, .dash-keys-page, .dashboard-docs, .dash-settings-page)::-webkit-scrollbar { display: none; }
+.dash-main:has(.dash-billing, .dash-keys-page, .dash-settings-page) { overflow-y: auto; scrollbar-width: none; }
+.dash-main:has(.dash-billing, .dash-keys-page, .dash-settings-page)::-webkit-scrollbar { display: none; }
 .dash-content:has(.dashboard-docs, .dash-settings-page) { height: auto; }
 .dash-shell { --border: rgba(220,230,224,.12); }
 .dash-panel { border-radius: 9px; }

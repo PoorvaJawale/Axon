@@ -44,21 +44,19 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
   const [activeTab, setActiveTab] = useState<"python" | "javascript" | "n8n">("python");
 
   useEffect(() => {
-    const container = embedded ? document.querySelector<HTMLElement>(".dash-main") : null;
     const handleScroll = () => {
-      const top = container?.getBoundingClientRect().top ?? 0;
       for (const section of sections) {
         const el = document.getElementById(section.id);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= top + 140 && rect.bottom > top + 140) { setActiveSection(section.id); break; }
+          if (rect.top <= 140 && rect.bottom > 140) { setActiveSection(section.id); break; }
         }
       }
     };
-    const target = container ?? window;
-    target.addEventListener("scroll", handleScroll);
-    return () => target.removeEventListener("scroll", handleScroll);
-  }, [embedded]);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
