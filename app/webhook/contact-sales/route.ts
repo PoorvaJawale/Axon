@@ -9,7 +9,7 @@ import { limitRequest } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-const SALES_INBOX = process.env.CONTACT_SALES_TO || "axonapi2026@gmail.com";
+const SALES_INBOX = process.env.CONTACT_SALES_TO || "axonapiai2026@gmail.com";
 
 /** camelCase / snake_case → "Title Case" for email display */
 function labelize(key: string): string {

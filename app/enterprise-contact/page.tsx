@@ -96,13 +96,13 @@ export default function EnterpriseContactPage() {
         const errText = await response.text();
         console.error("Contact sales error response:", errText);
         setErrorMsg(
-          "Something went wrong. Please email us directly at axonapi2026@gmail.com",
+          "Something went wrong. Please email us directly at axonapiai2026@gmail.com",
         );
       }
     } catch (err) {
       console.error("Fetch error submitting form:", err);
       setErrorMsg(
-        "Something went wrong. Please email us directly at axonapi2026@gmail.com",
+        "Something went wrong. Please email us directly at axonapiai2026@gmail.com",
       );
     } finally {
       setIsLoading(false);
@@ -383,6 +383,9 @@ export default function EnterpriseContactPage() {
                       </label>
                       <button
                         type="button"
+                        role="switch"
+                        aria-checked={onPremise}
+                        aria-label="On-premise deployment required"
                         onClick={() => setOnPremise(!onPremise)}
                         className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                           onPremise ? "bg-[#37e39b]" : "bg-secondary"

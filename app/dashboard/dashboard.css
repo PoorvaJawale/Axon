@@ -377,3 +377,21 @@
 .dash-content:has(.dash-billing, .dash-keys-page) { height: auto; }
 .dash-billing, .dash-keys-page { height: auto; overflow: visible; }
 .dash-keys-page .dash-table-scroll { flex: none; }
+
+/* Keep long pages scrollable without an inset scrollbar. */
+.dash-main:has(.dash-billing, .dash-keys-page, .dashboard-docs, .dash-settings-page) { overflow-y: auto; scrollbar-width: none; }
+.dash-main:has(.dash-billing, .dash-keys-page, .dashboard-docs, .dash-settings-page)::-webkit-scrollbar { display: none; }
+.dash-content:has(.dashboard-docs, .dash-settings-page) { height: auto; }
+.dash-shell { --border: rgba(220,230,224,.12); }
+.dash-panel { border-radius: 9px; }
+.dash-dialog { border-color: rgba(220,230,224,.18); border-radius: 10px; }
+
+.dash-keys-page .dash-table-scroll, .dash-billing-view { scrollbar-width: none; }
+.dash-keys-page .dash-table-scroll::-webkit-scrollbar, .dash-billing-view::-webkit-scrollbar { display: none; }
+
+/* Use lighter structure for billing rather than a dominant boxed panel. */
+.dash-billing .dash-billing-usage { border: 0; border-radius: 0; background: transparent; }
+.dash-billing .dash-billing-meter { padding-left: 0; }
+.dash-billing .dash-billing-current { background: transparent; }
+.dash-billing .dash-billing-usage .dash-billing-current { border-color: rgba(220,230,224,.12); }
+@media(max-width: 850px) { .dash-billing .dash-billing-current { padding-left: 0; } }

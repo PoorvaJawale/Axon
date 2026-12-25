@@ -13,6 +13,7 @@ import {
   Key,
   BookOpen,
   CreditCard,
+  Settings,
   LogOut,
 } from "lucide-react";
 
@@ -36,6 +37,7 @@ const sections = [
       { href: "/dashboard/api-keys", label: "API Keys", icon: Key },
       { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
       { href: "/dashboard/docs", label: "Docs", icon: BookOpen },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ],
   },
 ];

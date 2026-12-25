@@ -44,39 +44,25 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
   const [activeTab, setActiveTab] = useState<"python" | "javascript" | "n8n">("python");
 
   useEffect(() => {
+    const container = embedded ? document.querySelector<HTMLElement>(".dash-main") : null;
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + (embedded ? 48 : 130);
-
+      const top = container?.getBoundingClientRect().top ?? 0;
       for (const section of sections) {
         const el = document.getElementById(section.id);
         if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section.id);
-            break;
-          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= top + 140 && rect.bottom > top + 140) { setActiveSection(section.id); break; }
         }
       }
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const target = container ?? window;
+    target.addEventListener("scroll", handleScroll);
+    return () => target.removeEventListener("scroll", handleScroll);
   }, [embedded]);
 
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const headerOffset = embedded ? 32 : 110;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      });
-      setActiveSection(id);
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    setActiveSection(id);
   };
 
   return (
@@ -102,10 +88,10 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
               Documentation
             </div>}
             <h1 className={embedded ? "text-3xl font-bold text-foreground" : "text-4xl font-bold tracking-tight text-foreground sm:text-5xl"}>
-              Quick Start
+              {embedded ? "Documentation" : "Quick Start"}
             </h1>
             <p className="mt-3 text-lg text-muted-foreground max-w-3xl">
-              Axon is a validation middleware for AI outputs. Follow this guide to authenticate your requests, structure payloads correctly, and integrate validation logic into your AI agent stack.
+              {embedded ? "Authenticate and integrate Axon with your agent." : "Axon is a validation middleware for AI outputs. Follow this guide to authenticate your requests, structure payloads correctly, and integrate validation logic into your AI agent stack."}
             </p>
           </div></div>
 

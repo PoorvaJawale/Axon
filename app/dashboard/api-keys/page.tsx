@@ -1,5 +1,4 @@
 "use client";
-import { CallbackSettings } from "@/components/dashboard/account-settings";
 
 import { useState, useRef } from "react";
 import useSWR from "swr";
@@ -10,7 +9,6 @@ import {
   ChevronRight,
   KeyRound,
   Plus,
-  Shield,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
@@ -325,48 +323,6 @@ export default function ApiKeysPage() {
           </div>
         )}
       </section>
-      <section
-        className="dash-settings-section dash-key-integration"
-        aria-label="Integration and key security"
-      >
-        <div className="dash-key-guide">
-          <section>
-            <h2>Connect your agent</h2>
-            <p>
-              Pass your secret in the Authorization header on validation
-              requests. Keep the key on your server, outside client-side code.
-            </p>
-            <pre className="dash-code">
-              <span className="dash-purple">Authorization:</span>{" "}
-              <span className="dash-green">Bearer sk-axon-YOUR_KEY</span>
-            </pre>
-            <div style={{ marginTop: 16 }}>
-              <DocsLink>Read the integration guide</DocsLink>
-            </div>
-          </section>
-          <section>
-            <h2>Keep access under control</h2>
-            <ul>
-              <li>Save a new secret immediately. It is only shown once.</li>
-              <li>
-                Rotate by creating a replacement, updating your agent, then
-                revoking the old key.
-              </li>
-              <li>
-                Revoked keys stop working immediately. Rotate any key that has
-                been exposed.
-              </li>
-            </ul>
-          </section>
-        </div>
-        <div className="dash-security-note">
-          <Shield size={16} />
-          <span>
-            You can revoke any API key without losing dashboard access. Rotate
-            keys before they expire after 90 days.
-          </span>
-        </div>
-      </section>
       {creating && (
         <DashboardDialog
           title="Create secret key"
@@ -476,7 +432,6 @@ export default function ApiKeysPage() {
           </div>
         </DashboardDialog>
       )}
-      <CallbackSettings />
     </div>
   );
 }
