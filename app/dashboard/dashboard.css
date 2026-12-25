@@ -395,3 +395,6 @@
 .dash-billing .dash-billing-current { background: transparent; }
 .dash-billing .dash-billing-usage .dash-billing-current { border-color: rgba(220,230,224,.12); }
 @media(max-width: 850px) { .dash-billing .dash-billing-current { padding-left: 0; } }
+
+/* The page heading already provides the first separator. */
+.dash-settings-page > .dash-settings-section:first-of-type { border-top: 0; padding-top: 12px; }

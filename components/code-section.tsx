@@ -15,9 +15,9 @@ export function CodeSection() {
   };
 
   return (
-    <section className="relative px-6 py-24">
+    <section className="relative px-6 py-16">
       <div className="mx-auto max-w-6xl">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
             <h2 className="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               One POST. Any stack.
@@ -48,7 +48,7 @@ export function CodeSection() {
             </ul>
           </div>
 
-          <div className="relative">
+          <div className="relative min-w-0">
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <div className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export function CodeSection() {
                   )}
                 </button>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed">
+              <pre tabIndex={0} aria-label="Scrollable TypeScript integration example" className="max-h-[280px] overflow-auto p-4 font-mono text-xs leading-relaxed">
                 <code className="text-muted-foreground">
                   {codeExample.split("\n").map((line, i) => (
                     <span key={i} className="block">

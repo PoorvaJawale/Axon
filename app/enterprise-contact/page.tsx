@@ -376,31 +376,17 @@ export default function EnterpriseContactPage() {
                       </div>
                     </div>
 
-                    {/* On-premise toggle */}
-                    <div className="md:col-span-2 flex items-center gap-3 py-2 border-t border-border/30">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none">
-                        Do you require on-premise deployment?
+                <fieldset className="axon-onpremise">
+                  <legend>Need on-premise deployment?</legend>
+                  <div className="axon-onpremise-options">
+                    {[false, true].map((choice) => (
+                      <label key={String(choice)} className="axon-onpremise-option">
+                        <input type="radio" name="onPremise" value={choice ? "yes" : "no"} checked={onPremise === choice} onChange={() => setOnPremise(choice)} />
+                        <span>{choice ? "Yes" : "No"}</span>
                       </label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={onPremise}
-                        aria-label="On-premise deployment required"
-                        onClick={() => setOnPremise(!onPremise)}
-                        className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                          onPremise ? "bg-[#37e39b]" : "bg-secondary"
-                        }`}
-                      >
-                        <span
-                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-[#0a0d0c] shadow ring-0 transition duration-200 ease-in-out ${
-                            onPremise ? "translate-x-5" : "translate-x-0"
-                          }`}
-                        />
-                      </button>
-                      <span className="text-xs font-bold text-white">
-                        {onPremise ? "Yes" : "No"}
-                      </span>
-                    </div>
+                    ))}
+                  </div>
+                </fieldset>
 
                     {/* Use Case Textarea */}
                     <div className="md:col-span-2">

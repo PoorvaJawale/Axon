@@ -895,31 +895,17 @@ export default function BillingPage() {
                   </div>
                 </div>
 
-                {/* Toggle: Need on-premise deployment? */}
-                <div className="flex items-center gap-3">
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide select-none">
-                    Need on-premise deployment?
-                  </label>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={onPremise}
-                    aria-label="On-premise deployment"
-                    onClick={() => setOnPremise(!onPremise)}
-                    className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      onPremise ? "bg-primary" : "bg-muted"
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-[#0a0d0c] shadow ring-0 transition duration-200 ease-in-out ${
-                        onPremise ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                  <span className="text-xs font-semibold text-white">
-                    {onPremise ? "Yes" : "No"}
-                  </span>
-                </div>
+                <fieldset className="axon-onpremise">
+                  <legend>Need on-premise deployment?</legend>
+                  <div className="axon-onpremise-options">
+                    {[false, true].map((choice) => (
+                      <label key={String(choice)} className="axon-onpremise-option">
+                        <input type="radio" name="onPremise" value={choice ? "yes" : "no"} checked={onPremise === choice} onChange={() => setOnPremise(choice)} />
+                        <span>{choice ? "Yes" : "No"}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
                 {/* Text Area: Use Case */}
                 <div>

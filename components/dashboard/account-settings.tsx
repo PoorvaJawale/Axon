@@ -258,8 +258,7 @@ export function PrivacySettings() {
         <div>
           <h2 id="account-data-heading">Your account data</h2>
           <p>
-            Ask support for an export or account deletion. Requests are reviewed
-            before anything is exported or deleted.
+            Submit a request here, then email support at axonapiai2026@gmail.com so we can review it. This form does not notify support automatically.
           </p>
         </div>
       </header>
@@ -284,7 +283,7 @@ export function PrivacySettings() {
                     "Could not save your request. Try again.",
                 );
               setNotice({
-                text: body.message || "Request recorded for support review.",
+                text: "Request saved. Email axonapiai2026@gmail.com to ask support to review it. No data has been exported or deleted.",
                 error: false,
               });
               setConfirmed(false);
@@ -337,8 +336,7 @@ export function PrivacySettings() {
           </fieldset>
           {pending ? (
             <p className="dash-settings-feedback" role="status">
-              This request is already awaiting support. You do not need to
-              submit it again.
+              This request is saved and pending. Email axonapiai2026@gmail.com to ask support to review it.
             </p>
           ) : (
             <>
