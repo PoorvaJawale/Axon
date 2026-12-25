@@ -67,8 +67,8 @@ export default function ArticlePage() {
             <p>
               Have questions or need assistance setting up semantic output
               validation? Contact us at{" "}
-              <a href="mailto:axonapi2026@gmail.com">
-                axonapi2026@gmail.com
+              <a href="mailto:axonapiai2026@gmail.com">
+                axonapiai2026@gmail.com
               </a>
               .
             </p>

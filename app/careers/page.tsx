@@ -63,7 +63,7 @@ export default function CareersPage() {
               </div>
               <div className="pt-3">
                 <a
-                  href="mailto:axonapi2026@gmail.com"
+                  href="mailto:axonapiai2026@gmail.com"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#37e39b] px-5 py-2.5 text-xs font-semibold text-[#000000] hover:bg-[#37e39b]/90 transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5" />

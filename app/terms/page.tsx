@@ -15,7 +15,7 @@ export default function Policy() {
             Axon is an AI validation service operated by Poorva Kiran Jawale in
             India. Axon is the product name and is not presented as a registered
             company. For support or billing questions, email{" "}
-            <a href="mailto:axonapi2026@gmail.com">axonapi2026@gmail.com</a>.
+            <a href="mailto:axonapiai2026@gmail.com">axonapiai2026@gmail.com</a>.
           </p>
         </section>
         <section>
@@ -65,7 +65,7 @@ export default function Policy() {
             Subscriptions renew monthly unless renewal is cancelled. Manage
             renewal in Billing; confirmed cancellation at cycle end preserves
             the paid period. See the cancellation and refund policy for payment
-            problems. Contact axonapi2026@gmail.com for support. Beta support is
+            problems. Contact axonapiai2026@gmail.com for support. Beta support is
             provided on a best-effort basis, without a guaranteed response time
             or service-availability commitment in the standard beta offer.
           </p>

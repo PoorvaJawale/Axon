@@ -33,7 +33,7 @@ export default function Policy() {
         <section>
           <h2>Refund requests</h2>
           <p>
-            Email axonapi2026@gmail.com with the payment reference and reason.
+            Email axonapiai2026@gmail.com with the payment reference and reason.
             Support reviews duplicate charges, payment errors and service issues
             with Razorpay. Refund eligibility, amount and timing are confirmed
             individually; this page does not promise an automatic refund.

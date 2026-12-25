@@ -38,7 +38,7 @@ const errorCodes = [
   {code: "404", meaning: "Missing or inaccessible resource", fix: "Check the request ID and account ownership."},
   {code: "409", meaning: "Duplicate identity or conflicting operation", fix: "Reconcile the existing operation/receiver before retrying."},
   {code: "429", meaning: "Rate, capacity or account allowance exceeded", fix: "Back off or review allowance. Free does not refill monthly."},
-  {code: "503", meaning: "Validation, account initialization or dependency unavailable", fix: "Hold the action; contact axonapi2026@gmail.com if it persists."},
+  {code: "503", meaning: "Validation, account initialization or dependency unavailable", fix: "Hold the action; contact axonapiai2026@gmail.com if it persists."},
 ];
 
 export default function ApiReferencePage() {
