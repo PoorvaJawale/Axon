@@ -97,3 +97,7 @@
 "/tests/privacy-operations.test.cjs" export-ignore
 "/docs/operator-payment-acceptance.md" export-ignore
 "/docs/operations/judge-model-migration.md" export-ignore
+
+"/scripts/privacy-requests.cjs" export-ignore
+"/tests/privacy-export-operator.test.cjs" export-ignore
+"/tests/privacy-requests.test.cjs" export-ignore
