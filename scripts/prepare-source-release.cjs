@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const excludedTests = new Set([
   "backup-crypto.test.cjs", "backup-retention.test.cjs",
-  "privacy-ledger.test.cjs", "privacy-operations.test.cjs",
+  "privacy-ledger.test.cjs", "privacy-operations.test.cjs", "privacy-export-operator.test.cjs", "privacy-requests.test.cjs",
 ]);
 const entries = [
   "app", "components", "lib", "public/brand/axon-emblem.webp",
