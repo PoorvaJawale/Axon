@@ -93,3 +93,11 @@ body {
 .ax-mono {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
+
+.axon-onpremise { border: 0; padding: 0; margin: 0; min-width: 0; }
+.axon-onpremise legend { color: #aab9b1; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.axon-onpremise-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.axon-onpremise-option { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 16px; border: 1px solid #64776d; border-radius: 6px; color: #e8edea; cursor: pointer; font-size: 14px; }
+.axon-onpremise-option:has(input:checked) { border-color: #37e39b; background: rgba(55,227,155,.12); }
+.axon-onpremise-option input { accent-color: #37e39b; width: 16px; height: 16px; margin: 0; }
+.axon-onpremise-option:focus-within { outline: 2px solid #37e39b; outline-offset: 3px; }
