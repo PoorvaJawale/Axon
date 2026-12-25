@@ -80,7 +80,7 @@ export default function Policy() {
         <section>
           <h2>Contact</h2>
           <p>
-            Email axonapi2026@gmail.com for privacy, access or deletion
+            Email axonapiai2026@gmail.com for privacy, access or deletion
             requests.
           </p>
         </section>

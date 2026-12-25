@@ -72,8 +72,8 @@ export default function ArticlePage() {
             <p>
               For partnerships, enterprise features, or queries, please reach
               out to us at{" "}
-              <a href="mailto:axonapi2026@gmail.com">
-                axonapi2026@gmail.com
+              <a href="mailto:axonapiai2026@gmail.com">
+                axonapiai2026@gmail.com
               </a>
               .
             </p>
