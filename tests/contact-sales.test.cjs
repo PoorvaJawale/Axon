@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const vm = require("vm");
 const ts = require("typescript");
-function fixture() {
+function fixture(config = { CONTACT_SALES_TO: "sales@example.com" }) {
   const sent = [],
     cache = {};
   function load(file) {
@@ -33,6 +33,7 @@ function fixture() {
             AXON_PUBLIC_SITE_URL: "https://axon.example",
             GMAIL_USER: "fixture@example.com",
             GMAIL_APP_PASSWORD: "fixture",
+            ...config,
           },
         },
         require: (n) => {
@@ -102,6 +103,7 @@ test("both shipped enterprise contact forms work and invalid input never sends m
     200,
   );
   assert.equal(f.sent.length, 2);
+  assert.ok(f.sent.every((message) => message.to === "sales@example.com"));
   assert.equal(
     (
       await f.post({
@@ -149,4 +151,12 @@ test("a stalled request body is cancelled instead of holding the handler indefin
     (error) => error.status === 408,
   );
   assert.equal(cancelled, true);
+});
+
+
+test("contact sales does not send when no recipient is configured", async () => {
+  const f = fixture({});
+  const response = await f.post({ fullName: "Example", companyName: "Example", workEmail: "test@example.com", agentsCount: "1", monthlyVolume: "10" });
+  assert.equal(response.status, 500);
+  assert.equal(f.sent.length, 0);
 });
