@@ -9,8 +9,6 @@ import { limitRequest } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-const SALES_INBOX = process.env.CONTACT_SALES_TO || "axonapiai2026@gmail.com";
-
 /** camelCase / snake_case → "Title Case" for email display */
 function labelize(key: string): string {
   return key
@@ -107,11 +105,12 @@ async function contact(req: NextRequest) {
     throw new HttpError(400, "INVALID_FIELD", "Invalid system selection.");
   if (data.onPremise !== undefined && typeof data.onPremise !== "boolean")
     throw new HttpError(400, "INVALID_FIELD", "Invalid deployment preference.");
+  const salesInbox = process.env.CONTACT_SALES_TO?.trim();
   const smtpUser = process.env.GMAIL_USER;
   const smtpPass = process.env.GMAIL_APP_PASSWORD;
-  if (!smtpUser || !smtpPass) {
+  if (!salesInbox || !smtpUser || !smtpPass) {
     console.error(
-      "Contact sales: GMAIL_USER / GMAIL_APP_PASSWORD not configured",
+      "Contact sales: recipient or email service not configured",
     );
     return NextResponse.json(
       { error: "Email service not configured" },
@@ -159,7 +158,7 @@ async function contact(req: NextRequest) {
   try {
     await transporter.sendMail({
       from: `"Axon Website" <${smtpUser}>`,
-      to: SALES_INBOX,
+      to: salesInbox,
       subject: `New Enterprise Inquiry — ${company}`,
       html,
       ...(senderEmail ? { replyTo: senderEmail } : {}),

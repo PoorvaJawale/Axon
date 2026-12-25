@@ -39,7 +39,7 @@ Native n8n owner creation, credential binding and workflow import/publication re
 
 ## Authentication and frontend
 
-Use a dedicated Clerk development application. scripts/staging-frontend.cjs prepare/check/start uses localhost:3101 and requires local staging configuration. Enter secrets locally into its ignored frontend.env, never in chat or Git. Keep Gmail disabled and billing blank unless intentionally testing with dedicated Razorpay Test Mode configuration.
+Use a dedicated Clerk development application. scripts/staging-frontend.cjs prepare/check/start uses localhost:3101 and requires local staging configuration. Enter secrets locally into its ignored frontend.env, never in chat or Git. Keep Gmail disabled and billing blank unless intentionally testing with dedicated Razorpay Test Mode configuration. Before enabling contact sales, configure CONTACT_SALES_TO to an inbox you control; requests fail if the recipient is missing.
 
 For production, use your owned HTTPS origin in AXON_PUBLIC_SITE_URL, paired production Clerk keys after an identity-continuity review, a restricted database login and sslmode=verify-full with a trusted CA. The staging HTTP/no-TLS compose network is not a production template. Never disable production certificate verification to reuse it.
 
@@ -73,4 +73,4 @@ The 2 December audit preparation updates the compatible development lint depende
 
 Run `npm run source:prepare -- candidate-name` to create a new allowlisted folder under ignored `.cache/source-release`. The builder refuses an existing destination, symlinks, forbidden environment/cache/history paths and recognizable provider secrets, checks dependency inventory freshness, and records per-file hashes. It does not publish, upload or rewrite Git history. Manual review is still required: pattern matching does not prove the absence of every secret or personal value.
 
-The package excludes unused starter/concept assets, private operations and owner-specific deployment/backup/deletion tools. Their four operator-only test suites are excluded; all included source-package tests must pass independently. README.md in the package is the generic source guide rather than the hosted operator README. Review SOURCE_MANIFEST.json and all included assets before approving publication. No compiled dependencies or container images are redistributed by this builder.
+The package excludes unused starter/concept assets, private operations and owner-specific deployment/backup/deletion tools. Operator-only test suites are excluded; all included source-package tests must pass independently. README.md in the package is the generic source guide rather than the hosted operator README. Review SOURCE_MANIFEST.json and all included assets before approving publication. No compiled dependencies or container images are redistributed by this builder.

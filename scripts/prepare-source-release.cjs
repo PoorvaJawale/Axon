@@ -17,7 +17,7 @@ const entries = [
   "backend/workflows/validation-status.hardened.json", "examples", "tests",
   "scripts/dev.cjs", "scripts/provider-preflight.cjs", "scripts/preflight.cjs",
   "scripts/check-workflows.cjs", "scripts/local-staging.cjs", "scripts/staging-frontend.cjs",
-  "scripts/check-deployment.cjs", "scripts/health-alert.cjs", "scripts/github-monitor.cjs",
+  "scripts/check-deployment.cjs",
   "scripts/prepare-source-release.cjs", "docs/self-hosting.md", "docs/identity-continuity.md",
   "docs/source-release-readme.md", "third_party", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
   "ASSET_NOTICES.md", "THIRD_PARTY_NOTICES.md", "AGENTS.md", ".env.example", ".gitignore",

@@ -101,3 +101,5 @@
 "/scripts/privacy-requests.cjs" export-ignore
 "/tests/privacy-export-operator.test.cjs" export-ignore
 "/tests/privacy-requests.test.cjs" export-ignore
+"/scripts/health-alert.cjs" export-ignore
+"/scripts/github-monitor.cjs" export-ignore

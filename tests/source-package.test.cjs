@@ -22,6 +22,7 @@ test("source package is independently enumerable, hashed and excludes private/op
     assert.ok(manifest.files.some((f) => f.path === "public/brand/axon-emblem.webp"));
     assert.ok(!manifest.files.some((f) => /(^|\/)(\.git|\.cache|\.clerk|node_modules|inspection)(\/|$)/.test(f.path)));
     assert.ok(!manifest.files.some((f) => f.path.includes("/operations/") && f.path !== "backend/operations/health-alert.cjs"));
+    assert.ok(!manifest.files.some((f) => ["scripts/health-alert.cjs", "scripts/github-monitor.cjs"].includes(f.path)));
     assert.ok(!manifest.files.some((f) => f.path.includes("railway-") || f.path.includes("vercel-cli") || f.path === "public/vercel.svg"));
     assert.ok(!manifest.files.some((f) => f.path.includes("\\") || (f.path.includes(".env") && f.path !== ".env.example")));
     for (const file of manifest.files) {
