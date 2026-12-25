@@ -1,0 +1,6 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+function load(fetcher){const exports={};const source=ts.transpileModule(fs.readFileSync('lib/dashboard.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(source,{exports,fetch:fetcher,AbortSignal,DOMException,Error});return exports;}
+test('dashboard reads carry a timeout and report HTTP failures',async()=>{let signal;const f=load(async (_url,options)=>{signal=options.signal;return {ok:false,status:503}});await assert.rejects(f.dashboardFetcher('/webhook/usage'),/503/);assert(signal instanceof AbortSignal);});
+test('dashboard reads surface a stalled connection as a retryable timeout',async()=>{const f=load(async()=>{throw new DOMException('stalled','TimeoutError')});await assert.rejects(f.dashboardFetcher('/webhook/usage'),/timed out.*try again/i);});
+test('dashboard reads preserve successful data',async()=>{const f=load(async()=>({ok:true,json:async()=>({remaining:7})}));assert.equal((await f.dashboardFetcher('/webhook/usage')).remaining,7);});
