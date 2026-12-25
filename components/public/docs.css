@@ -22,6 +22,7 @@
 .dashboard-docs { min-width: 0; }
 .dashboard-docs .ad-guide-layout { gap: 32px; }
 .dashboard-docs .ad-guide-layout > aside { width: 190px; top: 24px; }
+@media (min-width: 1280px) { .dashboard-docs .ad-guide-layout > aside { max-height: calc(100dvh - 48px); overflow-y: auto; } }
 .dashboard-docs #docs-content { scroll-margin-top: 24px; }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .dashboard-docs .ad-guide-layout { flex-direction: column; }
