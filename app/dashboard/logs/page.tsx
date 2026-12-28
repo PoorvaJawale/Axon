@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import useSWR from "swr";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { dashboardFetcher } from "@/lib/dashboard";
+import { formatDashboardTime } from "@/lib/dashboard-time";
 import {
   CopyButton,
   DataState,
@@ -215,7 +216,7 @@ export default function LogsPage() {
                                 {log.agentId}
                               </span>
                               <span className="dash-time dash-mono">
-                                {log.time || "—"}
+                                {formatDashboardTime(log.time)}
                               </span>
                             </span>
                           </button>
