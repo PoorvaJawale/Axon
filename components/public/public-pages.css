@@ -211,7 +211,7 @@
   display: grid;
   grid-template-columns: 1fr 1.12fr;
   gap: 64px;
-  align-items: center;
+  align-items: start;
 }
 
 .ap-mission h2 {
