@@ -7,7 +7,8 @@ export const exampleRequest = {
   content: { to: "tester@example.com", message: "Your order is ready." },
   mode: "validate_only",
 };
-const requestId = "validation:" + "a".repeat(64);
+// A realistic synthetic digest keeps the example shape valid without rendering as repeated characters.
+const requestId = "validation:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
 export const examplePass = { status: "PASS", validated: true, request_id: requestId, delivery: "not_requested", execution_confirmed: false };
 export const exampleBlock = { status: "BLOCK", validated: true, reason: "Illustrative rejection reason", request_id: requestId, delivery: "not_attempted" };
 export const exampleProcessing = { status: "PROCESSING", validated: false, async: true, request_id: requestId, message: "Validation queued. Do not execute yet." };
