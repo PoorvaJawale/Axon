@@ -5,7 +5,7 @@ import Link from "next/link";
 import "@/components/public/docs.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { Copy, Check, Terminal, ChevronRight, ArrowLeft } from "lucide-react";
+import { Copy, Check, Terminal, ChevronRight } from "lucide-react";
 
 import { exampleRequest, examplePass, exampleBlock, exampleProcessing, VALIDATION_URL } from "@/lib/documentation";
 const authCode = "Authorization: Bearer YOUR_AXON_API_KEY";
@@ -85,22 +85,13 @@ export default function ApiReferencePage() {
       <a className="ad-skip" href="#docs-content">Skip to documentation</a>
       <Header />
 
-      <div className="flex-1 pt-10 pb-16 px-6 relative z-10">
+      <div className="flex-1 pt-10 pb-16 relative z-10">
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute left-1/2 top-1/4 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-[#37e39b]/3 blur-[120px]" />
         </div>
 
-        <div className="mx-auto max-w-6xl">
-          {/* Back Button */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors mb-4 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </Link>
-
+        <div className="mx-auto max-w-6xl px-6">
           {/* Reference Header */}
           <div className="mb-8 border-b border-border/50 pb-6">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-2">
@@ -438,11 +429,11 @@ function CodeBlock({ code, language, filename }: CodeBlockProps) {
       <pre tabIndex={0} aria-label={filename || "Code example"} className="p-5 font-mono text-[12px] leading-relaxed bg-[#070908]">
         <code className="text-muted-foreground block">
           {code.split("\n").map((line, i) => (
-            <span key={i} className="block min-h-[1.5rem] hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
-              <span aria-hidden="true" className="mr-4 inline-block w-6 select-none text-right text-muted-foreground/35 font-medium">
+            <span key={i} className="ad-code-line hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
+              <span aria-hidden="true" className="ad-code-gutter select-none text-muted-foreground/35 font-medium">
                 {i + 1}
               </span>
-              <HighlightedLine line={line} language={language} />
+              <span className="ad-code-text"><HighlightedLine line={line} language={language} /></span>
             </span>
           ))}
         </code>
