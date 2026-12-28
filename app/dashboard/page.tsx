@@ -11,6 +11,7 @@ import {
   Shield,
 } from "lucide-react";
 import { dashboardFetcher } from "@/lib/dashboard";
+import { formatDashboardTime } from "@/lib/dashboard-time";
 import {
   DataState,
   DocsLink,
@@ -188,8 +189,8 @@ export default function DashboardPage() {
                 <tbody>
                   {logs.slice(0, visibleCount).map((log) => (
                     <tr key={log.id}>
-                      <td className="dash-time dash-mono" title={log.time}>
-                        {log.time ? log.time.slice(-8) : "—"}
+                      <td className="dash-time dash-mono" title={formatDashboardTime(log.time)}>
+                        {formatDashboardTime(log.time, true)}
                       </td>
                       <td>{log.actionType.replaceAll("_", " ")}</td>
                       <td>

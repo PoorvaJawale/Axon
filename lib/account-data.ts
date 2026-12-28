@@ -54,10 +54,7 @@ export function mapLog(r: Record<string, unknown>) {
   const verdict = String(r.final_verdict ?? "");
   return {
     id: String(r.id),
-    time: new Date(String(r.timestamp))
-      .toISOString()
-      .replace("T", " ")
-      .slice(0, 19),
+    time: new Date(String(r.timestamp)).toISOString(),
     agentId: String(r.agent_id || "Not recorded"),
     actionType: actions[String(r.action_type)] || String(r.action_type),
     layerTriggered:

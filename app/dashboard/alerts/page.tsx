@@ -3,6 +3,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { Check, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { dashboardFetcher } from "@/lib/dashboard";
+import { formatDashboardTime } from "@/lib/dashboard-time";
 import {
   CopyButton,
   DataState,
@@ -197,7 +198,7 @@ export default function AlertsPage() {
                           <span className="dash-alert-meta">
                             <span className="dash-mono">{alert.agentId}</span> ·{" "}
                             {alert.actionType.replaceAll("_", " ")} ·{" "}
-                            {alert.timestamp}
+                            {formatDashboardTime(alert.timestamp)}
                           </span>
                         </span>
                       </button>
