@@ -353,11 +353,11 @@ function CodeBlock({ code, language, filename }: CodeBlockProps) {
       <pre tabIndex={0} aria-label={filename || "Code example"} className="p-5 font-mono text-sm leading-relaxed bg-[#080b0a]">
         <code className="text-muted-foreground block">
           {code.split("\n").map((line, i) => (
-            <span key={i} className="block min-h-[1.5rem] hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
-              <span aria-hidden="true" className="mr-4 inline-block w-6 select-none text-right text-muted-foreground/30 font-medium">
+            <span key={i} className="ad-code-line hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
+              <span aria-hidden="true" className="ad-code-gutter select-none text-muted-foreground/30 font-medium">
                 {i + 1}
               </span>
-              <HighlightedLine line={line} language={language} />
+              <span className="ad-code-text"><HighlightedLine line={line} language={language} /></span>
             </span>
           ))}
         </code>

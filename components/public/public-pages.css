@@ -114,6 +114,46 @@
   max-width: 60ch;
 }
 
+/* Keep the About lead, mission, and interactive example in one balanced composition. */
+.ap-main-about {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.12fr);
+  grid-template-areas:
+    "heading journey"
+    "mission journey";
+  grid-template-rows: min-content auto;
+  column-gap: 64px;
+  row-gap: 24px;
+  align-content: start;
+}
+
+.ap-main-about>.ap-heading {
+  grid-area: heading;
+  margin: 0;
+}
+
+.ap-main-about>.ap-heading>p {
+  max-width: 46ch;
+}
+
+.ap-main-about>.ap-about-grid {
+  display: contents;
+}
+
+.ap-main-about .ap-mission {
+  grid-area: mission;
+}
+
+.ap-main-about .ap-journey {
+  grid-area: journey;
+  align-self: start;
+}
+
+.ap-main-about>.ap-editorial-section,
+.ap-main-about>.ap-contact {
+  grid-column: 1 / -1;
+}
+
 .axon-public h2,.axon-public h3 {
   color: var(--ap-text);
   font-weight: 600;
@@ -936,7 +976,17 @@
 }
 
 @media (max-width:900px) {
+  .ap-main-about {
+    display: block;
+  }
+  .ap-main-about>.ap-heading {
+    margin-bottom: 30px;
+  }
+  .ap-main-about>.ap-about-grid {
+    display: grid;
+  }
   .ap-about-grid {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.12fr);
     gap: 30px;
   }
   .ap-status-layout {
