@@ -148,22 +148,35 @@ export function CodeSection() {
                 </button>
               </div>
 
-              <pre
-                tabIndex={0}
-                aria-label={activeExample.label + " integration example"}
-                className="m-0 max-w-full overflow-x-hidden whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed sm:p-5"
-              >
-                <code className="block text-muted-foreground">
-                  {activeExample.code.split("\n").map((line, index) => (
-                    <span key={index} className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-3">
-                      <span className="select-none text-right text-muted-foreground/50" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <span className="min-w-0 whitespace-pre-wrap break-words">{line || " "}</span>
-                    </span>
-                  ))}
-                </code>
-              </pre>
+              <div className="grid min-w-0">
+                {(Object.keys(examples) as ExampleLanguage[]).map((language) => {
+                  const example = examples[language];
+                  const selected = activeLanguage === language;
+                  return (
+                    <pre
+                      key={language}
+                      tabIndex={selected ? 0 : -1}
+                      aria-hidden={!selected}
+                      aria-label={example.label + " integration example"}
+                      className={
+                        "col-start-1 row-start-1 m-0 min-w-0 max-w-full overflow-x-hidden whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed sm:p-5 [overflow-wrap:anywhere] " +
+                        (selected ? "visible" : "invisible")
+                      }
+                    >
+                      <code className="block text-muted-foreground">
+                        {example.code.split("\n").map((line, index) => (
+                          <span key={index} className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-3">
+                            <span className="select-none text-right text-muted-foreground/50" aria-hidden="true">
+                              {index + 1}
+                            </span>
+                            <span className="min-w-0 whitespace-pre-wrap break-words">{line || " "}</span>
+                          </span>
+                        ))}
+                      </code>
+                    </pre>
+                  );
+                })}
+              </div>
 
               <div
                 className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border px-4 py-3 font-mono text-[10px] text-muted-foreground sm:px-5"
