@@ -350,7 +350,7 @@ function CodeBlock({ code, language, filename }: CodeBlockProps) {
         </button>
       </div>
       <span role="status" className={copyFailed ? "block px-4 py-2 text-sm text-amber-300" : "sr-only"}>{copyFailed ? "Copy unavailable. Select and copy the code manually." : copied ? "Code copied." : ""}</span>
-      <pre tabIndex={0} aria-label={filename || "Code example"} className="overflow-x-auto p-5 font-mono text-sm leading-relaxed bg-[#080b0a]">
+      <pre tabIndex={0} aria-label={filename || "Code example"} className="p-5 font-mono text-sm leading-relaxed bg-[#080b0a]">
         <code className="text-muted-foreground block">
           {code.split("\n").map((line, i) => (
             <span key={i} className="block min-h-[1.5rem] hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
