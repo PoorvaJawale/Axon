@@ -9,12 +9,14 @@ export function PageFrame({
   description,
   children,
   article = false,
+  layout,
 }: {
   active: string;
   title: string;
   description?: string;
   children: ReactNode;
   article?: boolean;
+  layout?: "about";
 }) {
   return (
     <div className="axon-public">
@@ -24,7 +26,13 @@ export function PageFrame({
       <Header />
       <main
         id="public-content"
-        className={article ? "ap-main ap-article-main" : "ap-main"}
+        className={[
+          "ap-main",
+          article ? "ap-article-main" : "",
+          layout === "about" ? "ap-main-about" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         tabIndex={-1}
       >
         <header className="ap-heading">
