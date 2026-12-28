@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function EnterpriseContactPage() {
   // Form states
@@ -115,22 +115,13 @@ export default function EnterpriseContactPage() {
     <div className="flex min-h-screen flex-col bg-[#000000] text-[#ffffff]">
       <Header />
 
-      <main className="flex-1 pt-32 pb-24 px-6 relative z-10">
+      <main className="flex-1 pt-10 pb-16 px-6 relative z-10">
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute left-1/2 top-1/4 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-[#37e39b]/5 blur-[100px]" />
         </div>
 
         <div className="mx-auto max-w-4xl">
-          {/* Back Button */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors mb-6 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </Link>
-
           {isSuccess ? (
             /* Confirmation card */
             <div className="rounded-xl border border-border bg-[#0a0d0c] p-8 md:p-12 text-center max-w-2xl mx-auto shadow-2xl space-y-6">
