@@ -81,11 +81,11 @@ export default function ApiReferencePage() {
   };
 
   return (
-    <div className="axon-docs flex min-h-screen flex-col bg-background text-foreground">
+    <div className="axon-docs axon-reference flex min-h-screen flex-col bg-background text-foreground">
       <a className="ad-skip" href="#docs-content">Skip to documentation</a>
       <Header />
 
-      <div className="flex-1 pt-12 pb-16 px-6 relative z-10">
+      <div className="flex-1 pt-10 pb-16 px-6 relative z-10">
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute left-1/2 top-1/4 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-[#37e39b]/3 blur-[120px]" />
@@ -95,28 +95,28 @@ export default function ApiReferencePage() {
           {/* Back Button */}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors mb-6 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-white transition-colors mb-4 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
           </Link>
 
           {/* Reference Header */}
-          <div className="mb-12 border-b border-border/50 pb-8">
+          <div className="mb-8 border-b border-border/50 pb-6">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-2">
               <Terminal className="h-4 w-4" />
               API Docs
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="ad-page-title font-bold tracking-tight text-white">
               API Reference
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="ad-page-intro text-muted-foreground">
               Request fields, execution modes and response states for the current Axon API. Examples are illustrative, not captured account records.
             </p>
           </div>
 
           <nav aria-label="Documentation pages" className="ad-pages"><Link href="/docs">Guide</Link><Link aria-current="page" href="/api-reference">API reference</Link></nav>
-          <div className="flex flex-col lg:flex-row gap-12 pt-4">
+          <div className="ad-reference-layout flex flex-col lg:flex-row gap-12">
             {/* Sticky Left Navigation */}
             <aside className="lg:w-60 shrink-0 lg:sticky lg:top-28 h-fit">
               <nav className="space-y-1">
@@ -322,7 +322,7 @@ export default function ApiReferencePage() {
                   <tr><td className="py-3 pr-5 font-mono">/webhook/api-keys</td><td>GET · active key metadata; secrets are not returned</td></tr>
                   <tr><td className="py-3 pr-5 font-mono">/webhook/revoke-key</td><td>POST · revoke an owned key</td></tr>
                   <tr><td className="py-3 pr-5 font-mono">/webhook/callbacks</td><td>GET, POST · destination registration and verification</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/privacy</td><td>GET, POST · account export/deletion requests</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/privacy</td><td>GET, POST · submit and view support-reviewed export/deletion requests</td></tr>
                   <tr><td className="py-3 pr-5 font-mono">/webhook/subscription</td><td>GET · current subscription state</td></tr>
                   <tr><td className="py-3 pr-5 font-mono">/webhook/billing-history</td><td>GET · owned billing records</td></tr>
                 </tbody></table></div>
@@ -435,7 +435,7 @@ function CodeBlock({ code, language, filename }: CodeBlockProps) {
         </button>
       </div>
       <span role="status" className={copyFailed ? "block px-4 py-2 text-sm text-amber-300" : "sr-only"}>{copyFailed ? "Copy unavailable. Select and copy the code manually." : copied ? "Code copied." : ""}</span>
-      <pre tabIndex={0} aria-label={filename || "Code example"} className="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed bg-[#070908]">
+      <pre tabIndex={0} aria-label={filename || "Code example"} className="p-5 font-mono text-[12px] leading-relaxed bg-[#070908]">
         <code className="text-muted-foreground block">
           {code.split("\n").map((line, i) => (
             <span key={i} className="block min-h-[1.5rem] hover:bg-muted/5 rounded px-1 -mx-1 transition-colors">
