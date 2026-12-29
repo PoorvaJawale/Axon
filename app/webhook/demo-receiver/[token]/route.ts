@@ -81,10 +81,11 @@ export async function POST(request: Request) {
       { status: 422, headers: { "Cache-Control": "no-store" } },
     );
 
+  const demoEvent = event as { event_id: string };
   return Response.json(
     {
       status: "received",
-      event_id: event.event_id,
+      event_id: demoEvent.event_id,
       demo: true,
       executed: false,
     },
