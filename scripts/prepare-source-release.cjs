@@ -9,7 +9,7 @@ const excludedTests = new Set([
 ]);
 const entries = [
   "app", "components", "lib", "public/brand/axon-emblem.webp",
-  "backend/n8n", "backend/operations/demo-receiver.cjs", "backend/operations/health-alert.cjs", "backend/schema", "backend/migrations", "backend/deployment/grants.sql",
+  "backend/n8n", "backend/operations/health-alert.cjs", "backend/schema", "backend/migrations", "backend/deployment/grants.sql",
   "backend/staging/compose.yaml", "backend/staging/task-runners.json",
   "backend/staging/README.md", "backend/workflows/README.md", "backend/workflows/manifest.json",
   "backend/workflows/validationproject.hardened.json",
