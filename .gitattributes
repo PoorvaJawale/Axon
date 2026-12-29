@@ -103,3 +103,8 @@
 "/tests/privacy-requests.test.cjs" export-ignore
 "/scripts/health-alert.cjs" export-ignore
 "/scripts/github-monitor.cjs" export-ignore
+
+"/backend/operations/privacy-worker.cjs" export-ignore
+"/scripts/privacy-worker.cjs" export-ignore
+"/docs/operations/privacy-automation.md" export-ignore
+"/tests/privacy-worker.test.cjs" export-ignore
