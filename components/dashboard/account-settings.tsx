@@ -13,6 +13,13 @@ type DataRequest = {
 };
 type Notice = { text: string; error: boolean } | null;
 
+const AXON_DEMO_ORIGIN = "https://guardwithaxon.com";
+function isAxonDemoReceiver(url: string) {
+  return /^https:\/\/guardwithaxon\.com\/webhook\/demo-receiver\/[a-f0-9]{32}$/.test(
+    url,
+  );
+}
+
 export function CallbackSettings() {
   const { data, error, isLoading, mutate } = useSWR<{
     destinations: Destination[];
@@ -22,7 +29,7 @@ export function CallbackSettings() {
   const [secret, setSecret] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
-  async function act(action: "register" | "verify" | "delete", target = url) {
+  async function act(action: "register" | "verify" | "delete" | "test", target = url) {
     if (busy) return;
     setBusy(true);
     setNotice(null);
@@ -47,7 +54,14 @@ export function CallbackSettings() {
         setSecret(body.signingSecret);
         setChallenge("");
       }
-      if (action === "delete") {
+      if (action === "test") {
+        setNotice({
+          text:
+            body.message ||
+            "Signed test callback received and verified. No action was executed.",
+          error: false,
+        });
+      } else if (action === "delete") {
         if (target === url) {
           setChallenge("");
           setSecret("");
@@ -111,14 +125,26 @@ export function CallbackSettings() {
                   {destination.verified_at ? "Verified" : "Not verified"}
                 </Status>
               </div>
-              <button
-                className="dash-button dash-button-quiet"
-                disabled={busy}
-                aria-label={`Remove ${destination.url}`}
-                onClick={() => void act("delete", destination.url)}
-              >
-                Remove
-              </button>
+              <div className="dash-actions">
+                {destination.verified_at &&
+                  isAxonDemoReceiver(destination.url) && (
+                    <button
+                      className="dash-button"
+                      disabled={busy}
+                      onClick={() => void act("test", destination.url)}
+                    >
+                      {busy ? "Sending…" : "Send signed test"}
+                    </button>
+                  )}
+                <button
+                  className="dash-button dash-button-quiet"
+                  disabled={busy}
+                  aria-label={`Remove ${destination.url}`}
+                  onClick={() => void act("delete", destination.url)}
+                >
+                  Remove
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -136,9 +162,27 @@ export function CallbackSettings() {
       >
         <label htmlFor="callback-url">Public HTTPS endpoint</label>
         <p id="callback-url-hint" className="dash-field-hint">
-          Use an endpoint you own. Registration is followed by an ownership
-          check.
+          Use your own public HTTPS receiver. To test without another server,
+          use Axon’s no-op demo receiver: it echoes the challenge and only
+          acknowledges a signed synthetic callback.
         </p>
+        <button
+          type="button"
+          className="dash-button dash-button-quiet"
+          disabled={busy}
+          onClick={() => {
+            setUrl(
+              AXON_DEMO_ORIGIN +
+                "/webhook/demo-receiver/" +
+                crypto.randomUUID().replaceAll("-", ""),
+            );
+            setChallenge("");
+            setSecret("");
+            setNotice(null);
+          }}
+        >
+          Use Axon demo receiver
+        </button>
         <div className="dash-input-action">
           <input
             className="dash-input"
