@@ -65,8 +65,7 @@ export default function ArticlePage() {
             <h2 id="section-3">Getting started</h2>
             <p>
               Create a developer account, save your API key, and follow the
-              integration guide. Choose validate-only or verified dispatch so
-              that one system owns execution.
+              integration guide. Your application owns execution and checks the validation result first.
             </p>
 
             <p>

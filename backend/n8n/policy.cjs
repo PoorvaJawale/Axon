@@ -68,7 +68,7 @@ function validateInput(body) {
   )
     throw Error("INVALID_CONTENT");
   const mode = body.mode === undefined ? "validate_only" : body.mode;
-  if (!["validate_only", "validate_and_dispatch"].includes(mode))
+  if (mode !== "validate_only")
     throw Error("INVALID_MODE");
   if (
     body.risk_level !== undefined &&
@@ -92,11 +92,6 @@ function validateInput(body) {
       : body.action_type === "live_chat"
         ? "async"
         : "sync";
-  let endpoint = null;
-  if (mode === "validate_and_dispatch") {
-    if (route === "skip") throw Error("SKIP_CANNOT_DISPATCH");
-    endpoint = callbackUrl(body.execution_endpoint).href;
-  }
   return {
     body: {
       agent_id: body.agent_id,
@@ -104,7 +99,7 @@ function validateInput(body) {
       content: body.content,
       metadata: body.metadata || {},
       mode,
-      execution_endpoint: endpoint,
+      execution_endpoint: null,
     },
     route,
   };

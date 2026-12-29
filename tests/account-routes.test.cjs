@@ -221,59 +221,9 @@ for (const migrated of [false, true]) test("account endpoints isolate two tenant
     );
     userId = "user_A";
     const callbackUrl = "https://callback.example/receive";
-    const registration = await post("callbacks", {
-      action: "register",
-      url: callbackUrl,
-    });
-    assert.equal(registration.status, 200);
-    const verified = await post("callbacks", {
-      action: "verify",
-      url: callbackUrl,
-      challenge: registration.body.challenge,
-    });
-    assert.equal(verified.status, 200);
-    assert.match(verified.body.signingSecret, /^[a-f0-9]{64}$/);
-    userId = "user_B";
-    assert.equal(
-      (await get("callbacks", "?user_id=a")).body.destinations.length,
-      0,
-    );
-    assert.equal(
-      (
-        await post("callbacks", {
-          action: "delete",
-          url: callbackUrl,
-          user_id: "user_A",
-        })
-      ).status,
-      200,
-    );
-    assert.equal(
-      (
-        await post("callbacks", {
-          action: "verify",
-          url: callbackUrl,
-          challenge: registration.body.challenge,
-        })
-      ).status,
-      409,
-    );
-    assert.equal(
-      proofRequests,
-      1,
-      "Another account challenge must be rejected before contacting any endpoint",
-    );
-    userId = "user_A";
-    const own = await get("callbacks");
-    assert.equal(own.body.destinations.length, 1);
-    assert(own.body.destinations[0].verified_at);
-    assert.equal(own.body.destinations[0].signing_secret, undefined);
-    assert.equal(
-      (await post("callbacks", { action: "register", url: callbackUrl }))
-        .status,
-      409,
-      "Verified destination secret cannot be silently rotated",
-    );
+    assert.equal((await get("callbacks")).status, 410);
+    assert.equal((await post("callbacks", { action: "register", url: callbackUrl })).status, 410);
+    assert.equal(proofRequests, 0, "Disabled callbacks must not contact a destination");
     userId = null;
     assert.equal((await get("api-keys")).status, 401);
   } finally {

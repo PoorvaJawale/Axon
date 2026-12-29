@@ -9,7 +9,7 @@ The importable n8n backend is included in this repository. Open the [workflow gu
 | Workflow | File | Purpose |
 |---|---|---|
 | Validation API | [validationproject.hardened.json](backend/workflows/validationproject.hardened.json) | Authenticated proposed-action validation, including async job submission |
-| Background worker | [background-worker.hardened.json](backend/workflows/background-worker.hardened.json) | Queued validation and callback processing with recovery |
+| Background worker | [background-worker.hardened.json](backend/workflows/background-worker.hardened.json) | Queued validation processing with recovery |
 | Validation status | [validation-status.hardened.json](backend/workflows/validation-status.hardened.json) | Owner-scoped async status lookup |
 
 All three exports are inactive and contain no credential bindings. Configure your own database/model credentials before publishing them in a private development stack. The frontend supplies the dashboard, account, API-key and payment routes; the workflows are the validation backend, not the entire hosted application.

@@ -67,9 +67,8 @@ export default function Policy() {
         <section>
           <h2>Your requests</h2>
           <p>
-            Use Account data requests in Billing to request an export or
-            deletion. Requests are reviewed by support and are not immediate
-            deletion commands. Billing records or backups may require separate
+            Use Account data requests in Settings to request an export or
+            deletion. Newly confirmed automatic requests are queued for processing. Existing support-review requests remain under review. Billing records or backups may require separate
             retention and handling; support will explain what is removed and any
             remaining retention. An application-data export does not
             automatically collect records held by identity, payment or support
