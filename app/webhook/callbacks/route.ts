@@ -1,4 +1,6 @@
 import { randomBytes, createHash } from "node:crypto";
+import { signedEnvelope } from "@/backend/n8n/policy.cjs";
+import { demoActionBody, isDemoReceiverUrl } from "@/backend/operations/demo-receiver.cjs";
 import { accountRoute } from "@/lib/account";
 import { query, transaction } from "@/lib/db";
 import { readObject, HttpError } from "@/lib/security/http";
@@ -75,6 +77,67 @@ export async function POST(request: Request) {
           [userId, url],
         );
         return { success: true };
+      }
+      if (b.action === "test") {
+        if (!isDemoReceiverUrl(url))
+          throw new HttpError(
+            400,
+            "DEMO_ENDPOINT_REQUIRED",
+            "The signed test is available only for an Axon demo receiver.",
+          );
+        const destinations = await query<{ signing_secret: string }>(
+          "SELECT signing_secret FROM axon_security.callback_destinations WHERE user_id=$1 AND url=$2 AND verified_at IS NOT NULL LIMIT 1",
+          [userId, url],
+        );
+        if (!destinations.length)
+          throw new HttpError(
+            409,
+            "DESTINATION_NOT_VERIFIED",
+            "Verify this demo receiver before sending a test.",
+          );
+        const requestId = randomBytes(16).toString("hex");
+        const signed = signedEnvelope(
+          {
+            request_id: requestId,
+            body: demoActionBody(),
+          },
+          { verdict: "PASS" },
+          destinations[0].signing_secret,
+        );
+        let acknowledgement: unknown;
+        try {
+          acknowledgement = JSON.parse(
+            String(await pinnedPost(url, signed.bytes, signed.headers)),
+          );
+        } catch {
+          throw new HttpError(
+            502,
+            "DEMO_RECEIVER_UNAVAILABLE",
+            "Axon could not verify an acknowledgement from the demo receiver. Try again.",
+          );
+        }
+        if (
+          !acknowledgement ||
+          typeof acknowledgement !== "object" ||
+          !("status" in acknowledgement) ||
+          acknowledgement.status !== "received" ||
+          !("event_id" in acknowledgement) ||
+          acknowledgement.event_id !== requestId ||
+          !("demo" in acknowledgement) ||
+          acknowledgement.demo !== true ||
+          !("executed" in acknowledgement) ||
+          acknowledgement.executed !== false
+        )
+          throw new HttpError(
+            502,
+            "DEMO_RECEIVER_INVALID_ACKNOWLEDGEMENT",
+            "The endpoint did not return Axon's expected no-op acknowledgement.",
+          );
+        return {
+          success: true,
+          message:
+            "Signed test callback received and verified. No action was executed.",
+        };
       }
       if (
         b.action !== "verify" ||
