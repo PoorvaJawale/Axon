@@ -73,8 +73,6 @@ for (const migrated of [false, true]) test("account endpoints isolate two tenant
         require: (n) => {
           if (n === "server-only") return {};
           if (n === "@/lib/security/identity-map.cjs") return require("../lib/security/identity-map.cjs");
-          if (n === "@/backend/operations/demo-receiver.cjs")
-            return require("../backend/operations/demo-receiver.cjs");
           if (n === "@/backend/n8n/policy.cjs")
             return {
               ...require("../backend/n8n/policy.cjs"),
