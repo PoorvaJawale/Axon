@@ -136,9 +136,17 @@ export function CallbackSettings() {
       >
         <label htmlFor="callback-url">Public HTTPS endpoint</label>
         <p id="callback-url-hint" className="dash-field-hint">
-          Use a public HTTPS endpoint you control. Axon sends a verification
-          challenge; after ownership is confirmed, approved dispatches are
-          signed with a secret that your server uses to verify each callback.
+          Use a public HTTPS endpoint you control that implements Axon’s receiver
+          contract. A normal webpage or webhook inbox cannot verify automatically.
+          Axon sends a challenge and later signs approved callbacks with a secret
+          your server must verify.{" "}
+          <a
+            href="https://github.com/PoorvaJawale/Axon/blob/main/examples/callback-receiver/README.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Follow the receiver quickstart.
+          </a>
         </p>
         <div className="dash-input-action">
           <input
