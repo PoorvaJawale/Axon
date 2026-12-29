@@ -22,7 +22,7 @@ const sections = [
   { id: "authentication", label: "Authentication" },
   { id: "validate-output", label: "Validate Output" },
   { id: "validation-status", label: "Background Status" },
-  { id: "execution-modes", label: "Dispatch & Callbacks" },
+  { id: "execution-modes", label: "Execution" },
   { id: "get-logs", label: "Get Logs" },
   { id: "get-alerts", label: "Get Alerts" },
   { id: "get-usage", label: "Get Usage" },
@@ -161,7 +161,7 @@ export default function ApiReferencePage() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  POST JSON to the validation host shown below. Required: agent_id (nonempty, at most 100 characters), action_type and content (string or JSON object, at most 12,000 bytes). Complete body: 16,384 bytes maximum. Optional metadata: JSON object up to 2,048 bytes. Actions: email_send, db_write, payment, api_call, live_chat and internal_reasoning. Mode defaults to validate_only; validate_and_dispatch requires the exact verified HTTPS execution_endpoint. Idempotency-Key is optional but recommended: 16–80 letters, digits, underscores or hyphens, stable for retries of the same action. Caller risk labels do not change the validation route.
+                  POST JSON to the validation host shown below. Required: agent_id (nonempty, at most 100 characters), action_type and content (string or JSON object, at most 12,000 bytes). Complete body: 16,384 bytes maximum. Optional metadata: JSON object up to 2,048 bytes. Actions: email_send, db_write, payment, api_call, live_chat and internal_reasoning. Your application controls execution. Idempotency-Key is optional but recommended: 16â€“80 letters, digits, underscores or hyphens, stable for retries of the same action. Caller risk labels do not change the validation route.
                 </p>
 
                 <div className="space-y-3">
@@ -197,15 +197,14 @@ export default function ApiReferencePage() {
 
               <section id="validation-status" className="scroll-mt-28 space-y-4">
                 <h2 className="text-lg font-bold">Background status</h2>
-                <div className="flex flex-wrap gap-2"><span className="font-mono text-primary">GET</span><code>/webhook/validation-status?request_id=…</code></div>
+                <div className="flex flex-wrap gap-2"><span className="font-mono text-primary">GET</span><code>/webhook/validation-status?request_id=â€¦</code></div>
                 <p className="text-sm text-muted-foreground">Use the validation host and Bearer key, not the website host. live_chat queues a durable job and initially returns HTTP 202. Poll with backoff, no faster than once every five seconds. A job missing from your account returns 404. Status responses include job_state, delivery and execution_confirmed; a pending job is not approval.</p>
-                <CodeBlock code={JSON.stringify(exampleProcessing, null, 2)} language="json" filename="Initial 202 response · illustrative" />
+                <CodeBlock code={JSON.stringify(exampleProcessing, null, 2)} language="json" filename="Initial 202 response Â· illustrative" />
                 <p className="text-sm text-muted-foreground">Synchronous completion returns HTTP 200 PASS or BLOCK with validated: true. Internal reasoning returns HTTP 200 SKIPPED with validated: false and is never dispatched.</p>
               </section>
               <section id="execution-modes" className="scroll-mt-28 space-y-4">
-                <h2 className="text-lg font-bold">Dispatch and callbacks</h2>
-                <p className="text-sm text-muted-foreground">validate_only leaves execution to your application. validate_and_dispatch delivers PASS actions to a destination registered and verified in the dashboard. Your caller must not execute the action again; BLOCK never dispatches.</p>
-                <p className="text-sm text-muted-foreground">Verify callback signatures over the exact bytes received, timestamp and matching event ID; reject tampered or stale events. Use a durable inbox/outbox and downstream idempotency. Delivery states describe HTTP delivery, not confirmed downstream execution. Reconcile an unconfirmed delivery at the receiver before retrying.</p>
+                <h2 className="text-lg font-bold">Execution</h2>
+                <p className="text-sm text-muted-foreground">Your application controls execution. Execute only after a validated PASS result.</p>
                 <Link href="/docs#execution-modes" className="text-primary underline underline-offset-4">Execution guide and integration examples</Link>
               </section>
               {/* Get Logs Section */}
@@ -264,7 +263,7 @@ export default function ApiReferencePage() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Session-only GET on the website host. Free is 100 lifetime validations; Pro is ₹799/month for 5,000 per paid billing period, shared across account keys. monthly_requests is a compatibility field containing current authoritative usage; quota_period tells you whether the allowance is lifetime or billing_period. Free does not reset monthly. Missing legacy initialization returns 503 rather than resetting history.
+                  Session-only GET on the website host. Free is 100 lifetime validations; Pro is â‚¹799/month for 5,000 per paid billing period, shared across account keys. monthly_requests is a compatibility field containing current authoritative usage; quota_period tells you whether the allowance is lifetime or billing_period. Free does not reset monthly. Missing legacy initialization returns 503 rather than resetting history.
                 </p>
                 <div className="space-y-3">
                   <span className="block text-[10px] font-bold text-muted-foreground uppercase tracking-wide">
@@ -308,14 +307,13 @@ export default function ApiReferencePage() {
 
               <section id="account-management" className="scroll-mt-28 space-y-4">
                 <h2 className="text-lg font-bold">Account management</h2>
-                <p className="text-sm text-muted-foreground">These routes belong to the signed-in website session, not the public Bearer-key validation API. Use the dashboard for callback registration, key revocation, privacy requests and billing. Browser writes require the configured site origin and JSON input.</p>
+                <p className="text-sm text-muted-foreground">These routes belong to the signed-in website session, not the public Bearer-key validation API. Use the dashboard for key revocation, privacy requests and billing. Browser writes require the configured site origin and JSON input.</p>
                 <div className="overflow-x-auto"><table className="w-full text-sm text-left"><caption className="sr-only">Session-authorized account routes</caption><thead><tr className="border-b border-border"><th className="py-3 pr-5">Route</th><th className="py-3">Methods / purpose</th></tr></thead><tbody className="divide-y divide-border">
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/api-keys</td><td>GET · active key metadata; secrets are not returned</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/revoke-key</td><td>POST · revoke an owned key</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/callbacks</td><td>GET, POST · destination registration and verification</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/privacy</td><td>GET, POST · submit and view support-reviewed export/deletion requests</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/subscription</td><td>GET · current subscription state</td></tr>
-                  <tr><td className="py-3 pr-5 font-mono">/webhook/billing-history</td><td>GET · owned billing records</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/api-keys</td><td>GET Â· active key metadata; secrets are not returned</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/revoke-key</td><td>POST Â· revoke an owned key</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/privacy</td><td>GET, POST Â· submit and view support-reviewed export/deletion requests</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/subscription</td><td>GET Â· current subscription state</td></tr>
+                  <tr><td className="py-3 pr-5 font-mono">/webhook/billing-history</td><td>GET Â· owned billing records</td></tr>
                 </tbody></table></div>
                 <p className="text-sm text-muted-foreground">The old /api/logs and /api/alerts previews are retired (HTTP 410). Do not use them for account data. Provider webhook ingestion is signature-authenticated; it is not an agent API endpoint.</p>
               </section>

@@ -51,7 +51,7 @@ When billing is intentionally enabled, use a dedicated INR monthly test plan and
 
 ## Before exposing a deployment
 
-Verify signup/recovery, tenant isolation, sync/async validation, callbacks, quota boundaries, billing if enabled, final-domain URL settings, retention and incident ownership. Authenticate all required encrypted backups, perform an isolated restore/deletion reconciliation, verify offsite transfer and separate key recovery. Document rollback without resetting quotas or restoring over customer data. No turnkey production self-hosting claim is made yet.
+Verify signup/recovery, tenant isolation, sync/async validation, quota boundaries, billing if enabled, final-domain URL settings, retention and incident ownership. Authenticate all required encrypted backups, perform an isolated restore/deletion reconciliation, verify offsite transfer and separate key recovery. Document rollback without resetting quotas or restoring over customer data. No turnkey production self-hosting claim is made yet.
 
 ## Review status — 2 December 2026
 

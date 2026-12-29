@@ -2,12 +2,12 @@
   {
     "file": "validationproject.hardened.json",
     "name": "Axon Validation — staging hardened",
-    "sha256": "ef46b4492e2612b34bbef325544fe3ea73f004e127056fd47e77b42ed8b1d970"
+    "sha256": "420d852e4ee10bcba790c6f0b1d1fbb7740ed56392b6d60ca93ee0ee5848533c"
   },
   {
     "file": "background-worker.hardened.json",
     "name": "Axon Background Worker — staging hardened",
-    "sha256": "4d82a6765a5d7f7b9bfed5c486ab547d48c2777ed5e437e983a649f3ac2bfc0a"
+    "sha256": "c8267a550c159dec0d7ca761c8bf2a167c00efa54afa0027a158498f52765a64"
   },
   {
     "file": "validation-status.hardened.json",

@@ -13,10 +13,12 @@ export async function POST(request: Request) {
   return accountRoute(
     request,
     async (userId) => {
+      if (process.env.AXON_PRIVACY_AUTOMATION_ENABLED !== "true")
+        throw new HttpError(503, "PRIVACY_AUTOMATION_UNAVAILABLE", "Account data processing is temporarily unavailable. Contact axonapiai2026@gmail.com.");
       const b = await readObject(request);
       if (
         !["export", "delete"].includes(String(b.kind)) ||
-        b.confirmed !== true
+        b.confirmed !== true || b.automatic !== true
       )
         throw new HttpError(
           400,
@@ -24,13 +26,12 @@ export async function POST(request: Request) {
           "Confirm whether you are requesting an export or deletion.",
         );
       const rows = await query(
-        "INSERT INTO axon_security.privacy_requests(user_id,kind) VALUES($1,$2) ON CONFLICT(user_id,kind) WHERE state IN ('pending','processing') DO UPDATE SET user_id=EXCLUDED.user_id RETURNING id,kind,state",
+        "INSERT INTO axon_security.privacy_requests(user_id,kind,automation_requested) VALUES($1,$2,true) ON CONFLICT(user_id,kind) WHERE state IN ('pending','processing') DO UPDATE SET automation_requested=true RETURNING id,kind,state",
         [userId, b.kind],
       );
       return {
         request: rows[0],
-        message:
-          "Your request is recorded for support review. Data has not been deleted or exported yet. Subscription cancellation is managed separately in Billing.",
+        message: "Your request is queued for automatic processing. Export delivery goes to your verified account email. Deletion waits until subscription closure and active validation work have cleared.",
       };
     },
     { write: true, scope: "privacy-request", maximum: 3 },

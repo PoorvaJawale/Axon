@@ -150,7 +150,7 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
                   <h2 className="text-2xl font-bold text-foreground">Request Format</h2>
                 </div>
                 <p className="mb-6 text-muted-foreground leading-relaxed">
-                  Axon API endpoints expect request payloads in standard JSON format. Send agent_id, a supported action_type and content. Mode defaults to validate_only. Use content, not the retired output field; execution_endpoint is needed only for verified dispatch.
+                  Axon API endpoints expect request payloads in standard JSON format. Send agent_id, a supported action_type and content. Use content, not the retired output field. Your application controls execution.
                 </p>
                 <CodeBlock code={requestFormatJSON} language="json" filename="Request Payload (JSON)" />
               </section>
@@ -269,13 +269,9 @@ export function DocumentationGuide({ embedded = false }: { embedded?: boolean })
 
               <section id="execution-modes" className="scroll-mt-28 space-y-5">
                 <h2 className="text-2xl font-bold">Execution and background jobs</h2>
-                <p className="text-muted-foreground">Choose one execution owner. In <code>validate_only</code>, your application owns execution. In <code>validate_and_dispatch</code>, Axon delivers approved actions to the exact verified HTTPS execution_endpoint; your caller must not execute them again. BLOCK actions are never dispatched.</p>
-                <p className="text-muted-foreground">Register and verify an endpoint you control in the signed-in dashboard. A normal website URL or webhook inbox is not a callback receiver: your endpoint must echo Axon’s challenge and accept signed POSTs. Use the <Link className="text-primary underline underline-offset-4" href="https://github.com/PoorvaJawale/Axon/blob/main/examples/callback-receiver/README.md" target="_blank" rel="noreferrer">Node receiver quickstart</Link> to implement the contract.</p>
-                <p className="text-muted-foreground">Verify callback signatures over the exact received bytes, reject stale or mismatched events, and durably deduplicate by event ID before a side effect. Axon sends only PASS actions in validate_and_dispatch. HTTP acceptance means your receiver accepted the event; it does not prove the downstream action executed.</p>
+                <p className="text-muted-foreground">Your application owns execution. Execute only after a validated PASS result.</p>
                 <p className="text-muted-foreground">live_chat returns HTTP 202. Poll GET /webhook/validation-status?request_id=… on the validation host using your Bearer key, with backoff and no faster than once every five seconds. An inaccessible job returns 404. A pending response is not approval.</p>
-                {embedded && <p className="text-muted-foreground">For callbacks, check HMAC-SHA256 over the timestamp, a dot and the exact raw request bytes. Compare x-axon-signature in constant time, reject timestamps outside five minutes and persist x-axon-event-id with the action in one transaction. Only a signed action.approved event authorizes dispatch.</p>}
                 <CodeBlock code={JSON.stringify(exampleProcessing, null, 2)} language="json" filename="Queued response · illustrative" />
-                <p className="text-muted-foreground">An unconfirmed delivery needs receiver reconciliation before retrying. A stable Idempotency-Key helps prevent duplicate reservations; it is not a guarantee of exactly-once downstream execution.</p>
               </section>
               <section id="limits" className="scroll-mt-28 space-y-5">
                 <h2 className="text-2xl font-bold">Limits and retries</h2>

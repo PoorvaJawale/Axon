@@ -31,11 +31,8 @@ export default function Policy() {
         <section>
           <h2>Execution modes</h2>
           <p>
-            In validate_only mode your application owns execution. In
-            validate_and_dispatch mode Axon delivers approved actions to a
-            verified destination; the caller must not execute them again. The
-            destination must verify signatures and prevent duplicate execution.
-            HTTP delivery does not prove downstream execution completed.
+            Your application owns execution. Axon returns validation decisions;
+            your application executes only after a validated PASS result.
           </p>
         </section>
         <section>

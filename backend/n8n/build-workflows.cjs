@@ -313,7 +313,7 @@ edge(w, "Insert rows in a table", "Finish Sync Pass");
 edge(w, "Finish Sync Pass", "HTTP Request");
 const callback =
   policy +
-  `\nconst src=$node['Code in JavaScript11'].json;let delivery='not_requested';if(src.body.mode==='validate_and_dispatch'){try{if(src.callback_verified!==true)throw Error('UNVERIFIED_CALLBACK');const signed=signedEnvelope({request_id:src.reservation_id,body:src.body},src.judge,src.webhook_secret);await pinnedPost(src.body.execution_endpoint,signed.bytes,signed.headers);delivery='delivered';}catch{delivery='unconfirmed';}}return [{json:{status:src.verdict,validated:true,request_id:src.reservation_id,delivery,execution_confirmed:false}}];`;
+  `\nconst src=$node['Code in JavaScript11'].json;return [{json:{status:src.verdict,validated:true,request_id:src.reservation_id,delivery:'not_requested',execution_confirmed:false}}];`;
 const oldHttp = node(w, "HTTP Request");
 Object.assign(oldHttp, codeNode("HTTP Request", callback));
 edge(w, "HTTP Request", "Respond to Webhook1");
@@ -466,7 +466,7 @@ worker.nodes.push(
   codeNode(
     "Deliver Approved",
     policy +
-      `\nconst src=$json.data;if(!src)return [];let error=src.error_code||null;if(!error&&src.judge.verdict==='PASS'&&src.body.mode==='validate_and_dispatch'){try{if(!$json.callback_verified)throw Error('UNVERIFIED_CALLBACK');const signed=signedEnvelope(src,src.judge,$json.webhook_secret);await pinnedPost(src.body.execution_endpoint,signed.bytes,signed.headers);}catch{error='DELIVERY_UNCONFIRMED';}}return [{json:{request_id:src.request_id,attempt:src.attempt,error_code:error}}];`,
+      `\nconst src=$json.data;if(!src)return [];let error=src.error_code||null;if(!error&&src.body.mode==='validate_and_dispatch')error='DELIVERY_UNCONFIRMED';return [{json:{request_id:src.request_id,attempt:src.attempt,error_code:error}}];`,
   ),
 );
 edge(worker, "Delivery Context", "Deliver Approved");

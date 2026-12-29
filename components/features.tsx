@@ -26,8 +26,8 @@ const layers = [
     color: "#ffb347",
     icon: <BellRing style={{ width: 20, height: 20 }} />,
     title: "Decisions & alerts",
-    body: "Review blocked actions in the dashboard. Optional dispatch sends approved actions to your verified HTTPS endpoint.",
-    tags: ["review queue", "signed callbacks"],
+    body: "Review validation decisions and blocked actions in the dashboard.",
+    tags: ["review queue", "decision history"],
   },
 ];
 
@@ -75,9 +75,7 @@ export function Features() {
               color: "#8b9a93",
             }}
           >
-            Inspect the verdict and delivery state separately. In validate-only
-            mode, your application owns execution; dispatch mode delegates
-            delivery to Axon.
+            Inspect the verdict before your application executes an action.
           </p>
         </div>
 
