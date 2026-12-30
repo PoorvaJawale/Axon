@@ -4,7 +4,7 @@ import { readObject, HttpError } from "@/lib/security/http";
 export async function GET(request: Request) {
   return accountRoute(request, async (userId) => ({
     requests: await query(
-      "SELECT id,kind,state,created_at,completed_at FROM axon_security.privacy_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20",
+      "SELECT id,kind,state,created_at,completed_at,COALESCE((to_jsonb(r)->>'automation_requested')::boolean,false) AS automation_requested FROM axon_security.privacy_requests r WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20",
       [userId],
     ),
   }));
