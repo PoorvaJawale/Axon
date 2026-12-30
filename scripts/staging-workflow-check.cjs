@@ -156,7 +156,7 @@ async function main() {
       },
     );
     await check(
-      "unverified public dispatch destination is forbidden",
+      "removed dispatch mode is rejected before reservation",
       async () => {
         assert.equal(
           (
@@ -166,7 +166,7 @@ async function main() {
               execution_endpoint: "https://example.com/axon-local",
             })
           ).http,
-          403,
+          400,
         );
         assert.equal(await usage(), 4);
       },

@@ -100,7 +100,7 @@ async function readTombstones({ directory, key }) {
   return out;
 }
 function operatorStore() {
-  const root = path.resolve(__dirname, "../..");
+  const root = path.resolve(process.env.AXON_PRIVACY_RECOVERY_ROOT || path.resolve(__dirname, "../.."));
   if (root.toLowerCase() !== "d:\\axon-frontend")
     throw Error("Run privacy recovery operations in the approved D: workspace");
   return {

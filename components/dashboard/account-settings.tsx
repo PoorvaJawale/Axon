@@ -8,6 +8,7 @@ type DataRequest = {
   id: string;
   kind: "export" | "delete";
   state: string;
+  automation_requested: boolean;
   created_at: string;
 };
 type Notice = { text: string; error: boolean } | null;
@@ -33,7 +34,8 @@ export function PrivacySettings() {
   const pending = data?.requests?.some(
     (request) =>
       request.kind === kind &&
-      ["pending", "processing"].includes(request.state),
+      ["pending", "processing"].includes(request.state) &&
+      (request.automation_requested || request.state === "processing"),
   );
   return (
     <section
