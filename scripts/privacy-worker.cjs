@@ -18,7 +18,7 @@ async function main() {
   if (new URL(env.AXON_MAINTENANCE_DATABASE_URL).searchParams.get('sslmode') !== 'verify-full') throw Error('VERIFIED_TLS_REQUIRED');
   if (env.AXON_PRIVACY_RETENTION_REVIEWED !== 'true') throw Error('PRIVACY_RETENTION_CONFIGURATION_REQUIRED');
   const root = path.resolve(__dirname, '..');
-  const pool = new Pool({ connectionString: env.AXON_MAINTENANCE_DATABASE_URL, max: 1, connectionTimeoutMillis: 5000, statement_timeout: 10000 });
+  const pool = new Pool({ connectionString: env.AXON_MAINTENANCE_DATABASE_URL, max: 1, connectionTimeoutMillis: 15000, statement_timeout: 10000 });
   const clerk = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
   const db = await pool.connect();
