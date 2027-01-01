@@ -1,3 +1,4 @@
+import { razorpayApiCredentials } from "@/lib/razorpay-credentials";
 import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { failure, HttpError } from "@/lib/security/http";
@@ -64,8 +65,7 @@ async function history() {
       "Payment history is temporarily unavailable. Please try again later.",
     );
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const { key: keyId, secret: keySecret } = razorpayApiCredentials();
   if (!keyId || !keySecret)
     throw new HttpError(
       503,

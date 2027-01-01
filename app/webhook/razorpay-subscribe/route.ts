@@ -1,3 +1,4 @@
+import { razorpayApiCredentials } from "@/lib/razorpay-credentials";
 import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { accountUsage } from "@/lib/account-data";
 import {
@@ -68,8 +69,7 @@ export async function GET() {
 }
 
 async function verifiedPricing() {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const { key: keyId, secret: keySecret } = razorpayApiCredentials();
   const planId = process.env.RAZORPAY_PLAN_ID;
   const mode = keyId?.startsWith("rzp_live_")
     ? "live"
@@ -178,8 +178,7 @@ async function subscribe() {
       "SUBSCRIPTION_EXISTS",
       "Your paid plan is already active. Manage the existing subscription before starting another checkout.",
     );
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const { key: keyId, secret: keySecret } = razorpayApiCredentials();
   const planId = process.env.RAZORPAY_PLAN_ID;
   if (!keyId || !keySecret || !planId) {
     throw new HttpError(

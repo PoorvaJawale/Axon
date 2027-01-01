@@ -45,8 +45,9 @@ async function lookupPlan(key, secret, id) {
 }
 
 async function main() {
-  const key = process.env.RAZORPAY_KEY_ID,
-    secret = process.env.RAZORPAY_KEY_SECRET,
+  const rotating = !!(process.env.RAZORPAY_API_KEY_ID || process.env.RAZORPAY_API_KEY_SECRET);
+  const key = rotating ? process.env.RAZORPAY_API_KEY_ID : process.env.RAZORPAY_KEY_ID,
+    secret = rotating ? process.env.RAZORPAY_API_KEY_SECRET : process.env.RAZORPAY_KEY_SECRET,
     id = process.env.RAZORPAY_PLAN_ID;
   if (!key && !secret && !id && process.env.VERCEL_ENV !== "production") {
     console.log(

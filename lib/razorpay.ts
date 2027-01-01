@@ -1,3 +1,4 @@
+import { razorpayApiCredentials } from "@/lib/razorpay-credentials";
 import { setUserPlan } from "@/lib/axon";
 import { PRO_VALIDATION_LIMIT } from "@/lib/plans";
 
@@ -21,8 +22,7 @@ export class BillingSyncError extends Error {
 export async function fetchSubscription(
   id: string,
 ): Promise<RazorpaySubscription> {
-  const key = process.env.RAZORPAY_KEY_ID;
-  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const { key, secret } = razorpayApiCredentials();
   if (!key || !secret)
     throw new BillingSyncError(
       "PAYMENTS_CONFIGURATION",
