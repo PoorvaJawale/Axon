@@ -1,3 +1,4 @@
+import { razorpayApiCredentials } from "@/lib/razorpay-credentials";
 import { accountIdentityFromSession } from "@/lib/security/account-identity";
 import { assertSameOrigin, readObject, failure } from "@/lib/security/http";
 import { limitRequest } from "@/lib/security/rate-limit";
@@ -76,8 +77,7 @@ async function handle(req: NextRequest) {
         { status: 409 },
       );
     }
-    const key = process.env.RAZORPAY_KEY_ID;
-    const secret = process.env.RAZORPAY_KEY_SECRET;
+    const { key, secret } = razorpayApiCredentials();
     const response = await fetch(
       `https://api.razorpay.com/v1/subscriptions/${encodeURIComponent(subscription.id)}/cancel`,
       {

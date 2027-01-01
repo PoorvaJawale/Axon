@@ -4,7 +4,7 @@ import { assertSameOrigin, readObject, failure } from "@/lib/security/http";
 import { limitRequest } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import crypto from "crypto";
+import { verifyCheckoutSignature } from "@/lib/razorpay-credentials";
 import {
   activateSubscription,
   BillingSyncError,
@@ -75,16 +75,7 @@ async function handle(req: NextRequest) {
         );
       }
       // Use the subscription ID returned by the authenticated provider API.
-      const expected = crypto
-        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
-        .update(`${payment}|${subscription.id}`)
-        .digest("hex");
-      if (
-        !crypto.timingSafeEqual(
-          Buffer.from(expected, "hex"),
-          Buffer.from(signature, "hex"),
-        )
-      ) {
+      if (!verifyCheckoutSignature(payment, subscription.id, signature)) {
         return NextResponse.json(
           { error: "Checkout signature mismatch", code: "SIGNATURE_INVALID" },
           { status: 400 },

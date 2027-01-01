@@ -102,6 +102,7 @@ function fixture(options = {}) {
       url,
       body: init.body && JSON.parse(init.body),
       method: init.method || "GET",
+      headers: init.headers,
     });
     if (url.endsWith("/webhook/usage")) {
       const data =
@@ -212,6 +213,35 @@ function fixture(options = {}) {
     );
   return { post, load, calls, identities, ownershipReads, metadata, subscription, now };
 }
+
+for (const secret of ["test_secret", "new_rotation_secret"]) {
+  test("credential overlap accepts checkout signed with " + (secret === "test_secret" ? "previous" : "new") + " secret", async () => {
+    const f = fixture({env:{RAZORPAY_API_KEY_ID:"rzp_test_new",RAZORPAY_API_KEY_SECRET:"new_rotation_secret"}});
+    const signature = crypto.createHmac("sha256", secret).update("pay_fixture|sub_fixture").digest("hex");
+    const result = await f.post({razorpay_subscription_id:"sub_fixture",razorpay_payment_id:"pay_fixture",razorpay_signature:signature});
+    assert.equal(result.status, 200);
+    assert.equal(result.body.success, true);
+    const providerCalls=f.calls.filter(c=>c.type==="fetch"&&c.url.startsWith("https://api.razorpay.com/"));
+    assert(providerCalls.length>0);
+    assert(providerCalls.every(c=>c.headers.Authorization==="Basic "+Buffer.from("rzp_test_new:new_rotation_secret").toString("base64")));
+    const credentials = f.load("lib/razorpay-credentials.ts").razorpayApiCredentials();
+    assert.equal(credentials.key,"rzp_test_new");
+    assert.equal(credentials.secret,"new_rotation_secret");
+  });
+}
+test("partial rotation configuration fails closed instead of falling back to old API credentials", async () => {
+  const f=fixture({env:{RAZORPAY_API_KEY_ID:"rzp_test_new"}});
+  const r=await f.load("app/webhook/razorpay-subscribe/route.ts").GET();
+  assert.equal(r.status,503);
+  assert(!f.calls.some(c=>c.type==="fetch"));
+});
+test("overlap never accepts unrelated or malformed checkout signatures", () => {
+  const f=fixture({env:{RAZORPAY_API_KEY_ID:"rzp_test_new",RAZORPAY_API_KEY_SECRET:"new_rotation_secret"}});
+  const verify=f.load("lib/razorpay-credentials.ts").verifyCheckoutSignature;
+  for(const sig of ["0".repeat(64),"bad",crypto.createHmac("sha256","unrelated").update("pay_fixture|sub_fixture").digest("hex")]) assert.equal(verify("pay_fixture","sub_fixture",sig),false);
+  const valid=crypto.createHmac("sha256","new_rotation_secret").update("pay_other|sub_fixture").digest("hex");
+  assert.equal(verify("pay_fixture","sub_fixture",valid),false);
+});
 
 test("signed checkout persists verified billing dates before metadata updates", async () => {
   const f = fixture();
