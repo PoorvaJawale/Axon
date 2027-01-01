@@ -2,6 +2,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { processRequest } = require('../backend/operations/privacy-worker.cjs');
+test('worker failures expose only actionable allowlisted codes', () => {
+  const { classifyFailure } = require('../backend/operations/privacy-worker.cjs');
+  assert.equal(classifyFailure({ stderr: 'The paid period has not ended.' }), 'SUBSCRIPTION_CLOSURE_REQUIRED');
+  assert.equal(classifyFailure({ stderr: 'Resolve the ambiguous checkout with Razorpay.' }), 'CHECKOUT_REVIEW_REQUIRED');
+  assert.equal(classifyFailure(Error('VERIFIED_EMAIL_REQUIRED')), 'VERIFIED_EMAIL_REQUIRED');
+  assert.equal(classifyFailure({ stderr: 'private token and user content' }), 'PROCESSING_REQUIRES_ATTENTION');
+});
 function fixture(kind = 'export') {
   const calls = [], request = { id: 'request-A', user_id: 'owner-A', kind, state: 'pending', automation_requested: true };
   const services = {

@@ -94,9 +94,13 @@ try {
       }),
     );
   }
-} catch {
-  console.error(
-    "Health alert operator failed; verify monitor access and local state. No private diagnostics printed.",
-  );
+} catch (error) {
+  const code = ["EACCES", "EPERM", "EROFS"].includes(error?.code)
+    ? "MONITOR_ACCESS_DENIED" : error?.code === "ENOENT"
+      ? "MONITOR_DEPENDENCY_MISSING" : "MONITOR_EXECUTION_FAILED";
+  console.log(JSON.stringify({ notify: true, monitoringError: true, code,
+    message: code === "MONITOR_ACCESS_DENIED"
+      ? "Monitoring needs network and local state-write permission. Service health was not established."
+      : "Monitoring itself needs attention; check execution and local state. Service health was not established." }));
   process.exitCode = 1;
 }

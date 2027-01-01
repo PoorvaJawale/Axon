@@ -4,7 +4,16 @@ import { readObject, HttpError } from "@/lib/security/http";
 export async function GET(request: Request) {
   return accountRoute(request, async (userId) => ({
     requests: await query(
-      "SELECT id,kind,state,created_at,completed_at,COALESCE((to_jsonb(r)->>'automation_requested')::boolean,false) AS automation_requested FROM axon_security.privacy_requests r WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20",
+      `SELECT r.id,r.kind,r.state,r.created_at,r.completed_at,
+       COALESCE((to_jsonb(r)->>'automation_requested')::boolean,false) AS automation_requested,
+       CASE WHEN r.state NOT IN ('pending','processing') THEN NULL
+        WHEN r.kind='delete' AND q.plan<>'free' AND q.period_end>now() THEN 'PAID_PERIOD_ACTIVE'
+        WHEN to_jsonb(r)->>'last_error' IN ('SUBSCRIPTION_CLOSURE_REQUIRED','CHECKOUT_REVIEW_REQUIRED','VERIFIED_EMAIL_REQUIRED','RECOVERY_REVIEW_REQUIRED') THEN to_jsonb(r)->>'last_error'
+        WHEN to_jsonb(r)->>'last_error' IS NOT NULL THEN 'PROCESSING_REQUIRES_ATTENTION'
+        ELSE NULL END AS processing_issue
+       FROM axon_security.privacy_requests r
+       LEFT JOIN public.axon_account_quota q ON q.user_id=r.user_id
+       WHERE r.user_id=$1 ORDER BY r.created_at DESC LIMIT 20`,
       [userId],
     ),
   }));

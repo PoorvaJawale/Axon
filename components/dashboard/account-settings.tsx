@@ -9,11 +9,20 @@ type DataRequest = {
   kind: "export" | "delete";
   state: string;
   automation_requested: boolean;
+  processing_issue?: string | null;
   created_at: string;
 };
 type Notice = { text: string; error: boolean } | null;
 
 const requestLabels = { export: "Account export", delete: "Account deletion" };
+const issueMessages: Record<string, string> = {
+  PAID_PERIOD_ACTIVE: "Deletion is waiting for your current paid period to end. Manage renewal in Billing. No account data has been deleted.",
+  SUBSCRIPTION_CLOSURE_REQUIRED: "Deletion is waiting for subscription closure. Manage renewal in Billing before closing your account.",
+  CHECKOUT_REVIEW_REQUIRED: "Deletion is paused because a checkout needs reconciliation. Contact support.",
+  VERIFIED_EMAIL_REQUIRED: "Processing is paused until your primary account email is verified.",
+  RECOVERY_REVIEW_REQUIRED: "Deletion is paused because the recovery safeguards need attention. Contact support.",
+  PROCESSING_REQUIRES_ATTENTION: "Processing is paused after an error. Contact axonapiai2026@gmail.com so support can investigate.",
+};
 const stateLabels: Record<string, string> = {
   pending: "Pending",
   processing: "In progress",
@@ -202,15 +211,23 @@ export function PrivacySettings() {
                   </div>
                   <Status
                     tone={
-                      request.state === "completed"
+                      request.processing_issue ? "amber" : request.state === "completed"
                         ? "green"
                         : request.state === "failed"
                           ? "red"
                           : "neutral"
                     }
                   >
-                    {stateLabels[request.state] || "Status unavailable"}
+                    {request.processing_issue ? "Waiting" : stateLabels[request.state] || "Status unavailable"}
                   </Status>
+                  {request.processing_issue && (
+                    <p className="dash-field-hint" role="status">
+                      {issueMessages[request.processing_issue] || issueMessages.PROCESSING_REQUIRES_ATTENTION}
+                    </p>
+                  )}
+                  {!request.processing_issue && request.state === "pending" && request.automation_requested && (
+                    <p className="dash-field-hint">Queued for background processing. Emails are not immediate.</p>
+                  )}
                   {request.state === "failed" && (
                     <p className="dash-field-hint">
                       Support could not complete this request. Contact support
