@@ -8,7 +8,7 @@ export async function GET(request: Request) {
        COALESCE((to_jsonb(r)->>'automation_requested')::boolean,false) AS automation_requested,
        CASE WHEN r.state NOT IN ('pending','processing') THEN NULL
         WHEN r.kind='delete' AND q.plan<>'free' AND q.period_end>now() THEN 'PAID_PERIOD_ACTIVE'
-        WHEN to_jsonb(r)->>'last_error' IN ('SUBSCRIPTION_CLOSURE_REQUIRED','CHECKOUT_REVIEW_REQUIRED','VERIFIED_EMAIL_REQUIRED','RECOVERY_REVIEW_REQUIRED') THEN to_jsonb(r)->>'last_error'
+        WHEN to_jsonb(r)->>'last_error' IN ('SUBSCRIPTION_CLOSURE_REQUIRED','CHECKOUT_REVIEW_REQUIRED','VERIFIED_EMAIL_REQUIRED','RECOVERY_REVIEW_REQUIRED','PAYMENT_PROVIDER_ACCESS_REQUIRED','PAYMENT_VERIFICATION_UNAVAILABLE') THEN to_jsonb(r)->>'last_error'
         WHEN to_jsonb(r)->>'last_error' IS NOT NULL THEN 'PROCESSING_REQUIRES_ATTENTION'
         ELSE NULL END AS processing_issue
        FROM axon_security.privacy_requests r

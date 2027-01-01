@@ -29,7 +29,7 @@ async function main() {
   const pool = new Pool({
     connectionString: process.env.AXON_DATABASE_URL,
     max: 1,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 15000,
     statement_timeout: 10000,
   });
   const db = await pool.connect();

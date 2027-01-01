@@ -16,6 +16,8 @@ type Notice = { text: string; error: boolean } | null;
 
 const requestLabels = { export: "Account export", delete: "Account deletion" };
 const issueMessages: Record<string, string> = {
+  PAYMENT_PROVIDER_ACCESS_REQUIRED: "Deletion is paused because Axon cannot verify your billing status. Support needs to fix the billing verification configuration. No account data has been deleted.",
+  PAYMENT_VERIFICATION_UNAVAILABLE: "Deletion is waiting for billing verification to become available. Processing will retry; contact support if this continues.",
   PAID_PERIOD_ACTIVE: "Deletion is waiting for your current paid period to end. Manage renewal in Billing. No account data has been deleted.",
   SUBSCRIPTION_CLOSURE_REQUIRED: "Deletion is waiting for subscription closure. Manage renewal in Billing before closing your account.",
   CHECKOUT_REVIEW_REQUIRED: "Deletion is paused because a checkout needs reconciliation. Contact support.",
