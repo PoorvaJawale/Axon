@@ -34,6 +34,8 @@ async function processRequest(request, services) {
 function classifyFailure(error) {
   if (error?.message === 'VERIFIED_EMAIL_REQUIRED') return 'VERIFIED_EMAIL_REQUIRED';
   const diagnostic = typeof error?.stderr === 'string' ? error.stderr : '';
+  if (/PAYMENT_PROVIDER_ACCESS_REQUIRED|Payment-provider operator configuration is required/.test(diagnostic)) return 'PAYMENT_PROVIDER_ACCESS_REQUIRED';
+  if (/PAYMENT_VERIFICATION_UNAVAILABLE/.test(diagnostic)) return 'PAYMENT_VERIFICATION_UNAVAILABLE';
   if (/paid period has not ended|Cancel\/close every linked subscription/.test(diagnostic)) return 'SUBSCRIPTION_CLOSURE_REQUIRED';
   if (/ambiguous checkout|Subscription reference needs manual review/.test(diagnostic)) return 'CHECKOUT_REVIEW_REQUIRED';
   if (/recovery key|deletion ledger|Deletion ledger|deletion receipt/i.test(diagnostic)) return 'RECOVERY_REVIEW_REQUIRED';

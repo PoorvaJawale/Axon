@@ -4,6 +4,20 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const vm = require("vm");
 const { PGlite } = require("@electric-sql/pglite");
+test("explicit deletion dry-run rejects apply before accessing the database", async () => {
+  let databaseTouched = false;
+  const errors = [], processState = { argv: ['node', 'script', '--dry-run', '--apply'], env: {} };
+  await vm.runInNewContext(fs.readFileSync('scripts/privacy-delete.cjs', 'utf8'), {
+    process: processState,
+    console: { log: () => {}, error: value => errors.push(value) },
+    require: name => name === 'pg'
+      ? { Pool: class { constructor() { databaseTouched = true; throw Error('Database must not be accessed'); } } }
+      : require(name),
+  });
+  assert.equal(databaseTouched, false);
+  assert.equal(processState.exitCode, 1);
+  assert(errors.some(value => value.includes('Dry-run cannot be combined with apply')));
+});
 for (const migrated of [false, true, "missing"]) test("operator deletion is dry-run first, drains work, and retries partial identity failure without crossing tenants" + (migrated ? " after identity migration" : ""), async () => {
   const useMapping = migrated === true;
   const db = new PGlite();

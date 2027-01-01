@@ -12,6 +12,7 @@ const value = (name) => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 async function main() {
+  if (flags.has("--dry-run") && flags.has("--apply")) throw Error("Dry-run cannot be combined with apply.");
   const requestId = value("--request");
   if (!/^[a-f0-9-]{36}$/i.test(requestId || ""))
     throw Error(
@@ -28,7 +29,7 @@ async function main() {
   const pool = new Pool({
     connectionString: process.env.AXON_MAINTENANCE_DATABASE_URL,
     max: 1,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 15000,
     statement_timeout: 10000,
   });
   const db = await pool.connect();
@@ -46,7 +47,7 @@ async function main() {
     }
     if (!["pending", "processing"].includes(r.state))
       throw Error("This request is not eligible for processing.");
-    if (!flags.has("--apply")) {
+    if (flags.has("--dry-run") || !flags.has("--apply")) {
       console.log(
         "Dry-run only: request exists. Apply requires the exact user ID, provider/backup retention review, a deployed control plane, and dedicated operator credentials. No records changed.",
       );
@@ -116,7 +117,7 @@ async function main() {
       const key = process.env.RAZORPAY_KEY_ID,
         secret = process.env.RAZORPAY_KEY_SECRET;
       if (!key || !secret)
-        throw Error("Payment-provider operator configuration is required.");
+        throw Object.assign(Error("Payment-provider operator configuration is required."), { code: "PAYMENT_PROVIDER_ACCESS_REQUIRED" });
       const res = await fetch(
         "https://api.razorpay.com/v1/subscriptions/" + encodeURIComponent(id),
         {
@@ -128,7 +129,9 @@ async function main() {
           redirect: "error",
         },
       );
-      if (!res.ok) throw Error("Could not verify subscription closure.");
+      if (!res.ok) throw Object.assign(Error("Could not verify subscription closure."), {
+        code: [401, 403].includes(res.status) ? "PAYMENT_PROVIDER_ACCESS_REQUIRED" : "PAYMENT_VERIFICATION_UNAVAILABLE",
+      });
       const sub = await res.json();
       if (
         sub.notes?.clerk_user_id !== r.user_id ||

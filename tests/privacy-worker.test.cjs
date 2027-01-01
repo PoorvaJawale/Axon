@@ -8,6 +8,8 @@ test('worker failures expose only actionable allowlisted codes', () => {
   assert.equal(classifyFailure({ stderr: 'Resolve the ambiguous checkout with Razorpay.' }), 'CHECKOUT_REVIEW_REQUIRED');
   assert.equal(classifyFailure(Error('VERIFIED_EMAIL_REQUIRED')), 'VERIFIED_EMAIL_REQUIRED');
   assert.equal(classifyFailure({ stderr: 'private token and user content' }), 'PROCESSING_REQUIRES_ATTENTION');
+  assert.equal(classifyFailure({ stderr: 'Payment-provider operator configuration is required.' }), 'PAYMENT_PROVIDER_ACCESS_REQUIRED');
+  assert.equal(classifyFailure({ stderr: 'Deletion requires operator review (PAYMENT_VERIFICATION_UNAVAILABLE).' }), 'PAYMENT_VERIFICATION_UNAVAILABLE');
 });
 function fixture(kind = 'export') {
   const calls = [], request = { id: 'request-A', user_id: 'owner-A', kind, state: 'pending', automation_requested: true };
