@@ -31,4 +31,12 @@ async function processRequest(request, services) {
     await db.query('UPDATE axon_security.privacy_requests SET completion_notified_at=now(),delivery_email=NULL,last_error=NULL WHERE id=$1', [request.id]);
   }
 }
-module.exports = { processRequest };
+function classifyFailure(error) {
+  if (error?.message === 'VERIFIED_EMAIL_REQUIRED') return 'VERIFIED_EMAIL_REQUIRED';
+  const diagnostic = typeof error?.stderr === 'string' ? error.stderr : '';
+  if (/paid period has not ended|Cancel\/close every linked subscription/.test(diagnostic)) return 'SUBSCRIPTION_CLOSURE_REQUIRED';
+  if (/ambiguous checkout|Subscription reference needs manual review/.test(diagnostic)) return 'CHECKOUT_REVIEW_REQUIRED';
+  if (/recovery key|deletion ledger|Deletion ledger|deletion receipt/i.test(diagnostic)) return 'RECOVERY_REVIEW_REQUIRED';
+  return 'PROCESSING_REQUIRES_ATTENTION';
+}
+module.exports = { processRequest, classifyFailure };

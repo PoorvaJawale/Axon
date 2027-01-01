@@ -116,6 +116,22 @@ for (const migrated of [false, true]) test("account endpoints isolate two tenant
       }),
     );
   try {
+    await db.exec(fs.readFileSync("backend/migrations/012_privacy_automation.sql", "utf8"));
+    await db.exec("INSERT INTO axon_security.privacy_requests(user_id,kind) VALUES('user_A','export'),('user_B','delete')");
+    let privacy = await get("privacy", "?user_id=user_B");
+    assert.equal(privacy.body.requests.length, 1);
+    assert.equal(privacy.body.requests[0].kind, "export");
+    assert.equal(privacy.body.requests[0].processing_issue, null);
+    await db.query("UPDATE axon_security.privacy_requests SET last_error=$1 WHERE user_id=$2", ["private provider details must never be returned", "user_A"]);
+    privacy = await get("privacy");
+    assert.equal(privacy.body.requests[0].processing_issue, "PROCESSING_REQUIRES_ATTENTION");
+    assert(!JSON.stringify(privacy.body).includes("private provider details"));
+    userId = "user_B";
+    privacy = await get("privacy");
+    assert.equal(privacy.body.requests[0].processing_issue, "PAID_PERIOD_ACTIVE");
+    await db.query("UPDATE axon_security.privacy_requests SET state=$1 WHERE user_id=$2", ["completed", "user_B"]);
+    assert.equal((await get("privacy")).body.requests[0].processing_issue, null);
+    userId = "user_A";
     assert.equal((await get("usage")).body.monthly_requests, 44);
     assert.equal(
       (await get("usage")).headers["Cache-Control"],

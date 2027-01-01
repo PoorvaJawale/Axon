@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { processRequest } = require('../backend/operations/privacy-worker.cjs');
+const { processRequest, classifyFailure } = require('../backend/operations/privacy-worker.cjs');
 const { clerkIdentityForOwner } = require('../lib/security/identity-map.cjs');
 const run = promisify(execFile);
 async function main() {
@@ -69,10 +69,10 @@ async function main() {
             return (await db.query('SELECT state FROM axon_security.privacy_requests WHERE id=$1', [r.id])).rows[0]?.state === 'completed';
           },
         });
-      } catch {
+      } catch (error) {
         if (connectionLost) throw Error("QUEUE_CONNECTION_LOST");
         // Never log account data, recipient addresses or child-process output.
-        await db.query("UPDATE axon_security.privacy_requests SET last_error='PROCESSING_REQUIRES_ATTENTION',next_attempt_at=now()+interval '15 minutes' WHERE id=$1", [request.id]);
+        await db.query("UPDATE axon_security.privacy_requests SET last_error=$2,next_attempt_at=now()+interval '15 minutes' WHERE id=$1", [request.id, classifyFailure(error)]);
         console.error('A privacy request needs attention; inspect the private queue.');
       }
     }

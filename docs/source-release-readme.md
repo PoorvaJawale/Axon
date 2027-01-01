@@ -31,7 +31,7 @@ npm audit
 npm run build
 ```
 
-This package excludes private/operator deployment, backup and deletion tools and their four operator-specific test suites. The full repository CI covers those separately. All tests included here must pass independently. The default workflows are inactive; configure your own native credentials and keep the n8n editor private. PostgreSQL 17 local development is not production-18 parity or a production TLS template.
+This package excludes private/operator deployment, backup and deletion tools and their operator-specific test suites. The full repository CI covers those separately. All tests included here must pass independently. The default workflows are inactive; configure your own native credentials and keep the n8n editor private. PostgreSQL 17 local development is not production-18 parity or a production TLS template.
 
 The package contains no node_modules, compiled distribution, container image, secret environment file, customer data or Git history. SOURCE_MANIFEST.json records exact file hashes; it is a review candidate, not publication approval or an authenticity signature. A build does not prove provider-backed login, model accuracy, payment readiness, licensing compliance of downstream binaries or an availability guarantee.
 

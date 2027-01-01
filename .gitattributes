@@ -108,3 +108,5 @@
 "/scripts/privacy-worker.cjs" export-ignore
 "/docs/operations/privacy-automation.md" export-ignore
 "/tests/privacy-worker.test.cjs" export-ignore
+
+"/tests/health-alert-operator.test.cjs" export-ignore
